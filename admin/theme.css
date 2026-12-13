@@ -59,3 +59,5 @@ h3.sec{font-size:28px!important;color:var(--mute)}
 
 nav.tabs{border-top:3px solid var(--coral)}
 nav.tabs a span{font-family:var(--head);font-size:22px;font-weight:700;letter-spacing:.03em}
+
+@supports not (color: light-dark(#000, #fff)) { :root { --bg:#f3f6fb;--card:#fff;--ink:#0d1020;--mute:#5a6275;--line:#e0e6f0;--watch:#4f6277;--bg:#fcf8f1;--card:#ffffff;--ink:#222222;--mute:#6e6a63;--line:#ebe2d3;--accent:#2f7f91 } @media (prefers-color-scheme: dark) { :root { --bg:#0b0e18;--card:#151b2c;--ink:#eef2fa;--mute:#9aa6bf;--line:#252e46;--watch:#9fb2c6;--bg:#10222a;--card:#16313b;--ink:#f3eee6;--mute:#a9bcc1;--line:#26444f;--accent:#6ec1e4 } } }

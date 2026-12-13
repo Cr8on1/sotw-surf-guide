@@ -135,6 +135,9 @@ const VSG = (() => {
         changeKey:'Change key', e401:'The key wasn’t accepted. Ask for a new one.', e403:'This key can’t edit this app. Ask for a new one.', eNet:'Couldn’t reach GitHub. Check your connection and try again.', eOther:'Posting failed', preview:'Preview only: nothing is saved.', live:'Live now'}, updated:'Updated', offline:'Offline: showing the last forecast from',
       demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
+      tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
+      tipIos:'On iPhone: tap the Share button (the square with the arrow), then “Add to Home Screen”. Don’t see it? Open this link in Safari first.',
+      tipAnd:'On Android: open Chrome’s ⋮ menu and tap “Install app” or “Add to Home screen”. Opened it from WhatsApp and can’t install? Open the link in Chrome first.',
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
       noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
@@ -166,6 +169,9 @@ const VSG = (() => {
         changeKey:'Cambiar clave', e401:'La clave no fue aceptada. Pedí una nueva.', e403:'Esta clave no puede editar esta app. Pedí una nueva.', eNet:'No se pudo conectar con GitHub. Revisá tu conexión e intentá de nuevo.', eOther:'No se pudo publicar', preview:'Solo vista previa: no se guarda nada.', live:'Publicado ahora'}, updated:'Actualizado', offline:'Sin conexión: pronóstico guardado de',
       demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
+      tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
+      tipIos:'En iPhone: tocá el botón Compartir (el cuadrado con la flecha) y después “Agregar a pantalla de inicio”. ¿No aparece? Abrí este enlace en Safari primero.',
+      tipAnd:'En Android: abrí el menú ⋮ de Chrome y tocá “Instalar app” o “Agregar a la pantalla principal”. ¿Lo abriste desde WhatsApp y no se puede instalar? Abrí el enlace en Chrome primero.',
       attr:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro; la marea es modelada, no de una tabla de mareas. Siempre revisá el mar vos mismo.',
       noTide:'No hay datos de marea para esta playa.', sunrise:'Amanecer', sunset:'Atardecer', fav:'Agregar a tus playas', unfav:'Quitar de tus playas', now:'Ahora', today:'Hoy', yesterday:'Ayer' },
   };
@@ -750,9 +756,23 @@ if (typeof window !== 'undefined') {
     return `<a href="#spot-${s.id}"><span class="nm">${esc(s.n)} ${lvlTag(s)}</span><span class="rt"><span class="num">${ht(x.s.lo, x.s.hi)} ${hu()}</span>${chip(x.r)}</span>
           <span class="sub">${x.s.lead ? `${Math.round(x.s.lead.t)}s ${compass(x.s.lead.d)} · ` : ''}${x.wdir != null ? arrow(x.wdir) : ''} ${esc(L.ws[x.ws] || '–')} · ${spd(x.wspd)} · ${esc(tideTxt(x.tide))}</span></a>`;
   }
+  // Install tip, until the app is installed: iPhone gets Share → Add to Home Screen (Safari has no install button for sites),
+  // Android gets the app's own Install button when Chrome offers one, otherwise the menu steps; inside an app's built-in
+  // browser on Android it also gets "Open in Chrome". Hidden once installed or dismissed.
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /Android/i.test(navigator.userAgent);
+  const installed = () => { const mm = q => window.matchMedia && matchMedia(q).matches; return mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || navigator.standalone === true; };
+  function installTip() {
+    if (installed() || store.get('tipOff', false) || !(isIOS() || isAndroid())) return '';
+    const L = t(), ios = isIOS(), wv = !ios && /; wv\)/.test(navigator.userAgent);
+    const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+    return `<div class="card tip"><div class="tiph"><b>${esc(L.tipT)}</b><button class="tipx" id="tipx" aria-label="${esc(L.tipX)}">×</button></div>
+      <p>${esc(ios ? L.tipIos : L.tipAnd)}</p>
+      ${!ios && installEvt ? `<button class="btn pri" id="inst">${esc(L.install)}</button>` : ''}${wv ? `<a class="btn" href="${esc(chrome)}">${esc(L.tipGo)}</a>` : ''}</div>`;
+  }
   function vSpots() {
     const L = t(), D = st.data;
-    let h = '';
+    let h = installTip();
     h += swellAlert(true);
     if (st.promo) h += `<a href="#news" style="text-decoration:none;color:inherit;display:block;margin-bottom:16px">${promoCard(st.promo, true)}</a>`;
     const favs = SPOTS.filter(s => st.favs.includes(s.id) && D[s.id]);
@@ -1252,6 +1272,7 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.day != null && b.closest('#daysbox')) { st.dopen = st.dopen === b.dataset.day ? null : b.dataset.day; const id = location.hash.slice(6), sp = SPOTS.find(x => x.id === id); if (sp && st.data[id]) $('#daysbox').innerHTML = daysBlock(sp, st.data[id]); }
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (b.id === 'tipx') { store.set('tipOff', true); render(); }
     else if (b.id === 'prm' && TH.admin) { if (!st.rmArm) { st.rmArm = true; render(); } else publish({}, t().adm.removed); }
     else if (b.id === 'chkey' && TH.admin) { store.set('adminKey', ''); st.msg = null; render(); }
   });
@@ -1277,6 +1298,7 @@ if (typeof window !== 'undefined') {
     if (TH.admin && e.target.closest('#promof')) { st.draft = st.draft || {}; st.draft[e.target.id] = e.target.value; } });
   window.addEventListener('hashchange', () => { st.tday = 0; st.dopen = null; render(); window.scrollTo(0, 0); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; store.set('tipOff', true); render(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.stamp && Date.now() - st.stamp > 45 * 60e3) load(true); });
   try { if (!TH.preview && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 

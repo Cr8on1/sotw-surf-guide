@@ -11,7 +11,10 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10222a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SOTW Surf">
 <style>
 /* ---------- core layout (shared by every brand) ---------- */
 :root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#0b0e18);--card:light-dark(#fff,#151b2c);--ink:light-dark(#0d1020,#eef2fa);--mute:light-dark(#5a6275,#9aa6bf);--line:light-dark(#e0e6f0,#252e46);
@@ -45,6 +48,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
 .mwhen{font-weight:700;font-size:15px}.mnow{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
 #mtime{width:100%;accent-color:var(--accent);margin:6px 0 2px}.mdays{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.mdays span{flex:1;text-align:center}
 .minfo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.minfo .mi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}.minfo p{margin:0}.minfo .mv{font-weight:700;white-space:nowrap}.minfo .arrow{width:16px;height:16px;vertical-align:-3px}
+.tip{margin-bottom:16px;border-left:5px solid var(--accent)}.tip .tiph{display:flex;justify-content:space-between;align-items:center;gap:8px}.tip p{margin:6px 0 10px;font-size:15px}.tip .tipx{border:0;background:transparent;color:var(--mute);font-size:24px;line-height:1;min-width:40px;min-height:40px;cursor:pointer}.tip .btn{margin-right:8px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:56px;position:relative}
 nav.tabs a[aria-current=page]{color:var(--accent)}
