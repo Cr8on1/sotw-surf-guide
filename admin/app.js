@@ -9,6 +9,7 @@ const VSG = (() => {
   // lvl = lowest level that should surf here at all (0 beginner, 1 intermediate, 2 advanced).
   // per = [lo, best, max] swell period profile in s (optional; default favours long period): lo–best is best, up to max can work, over max closes out.
   // epic = smallest face (ft) that can rate Epic (optional). tideOnly = rates Poor whenever the tide is outside its band (optional).
+  // low = [smallFt, smallPer, bigFt, bigPer]: at low tide a swell at or under smallFt/smallPer can still rate Fair; over bigFt or bigPer it's Poor (optional).
   // Coordinates are approximate; the forecast grid is 5–25 km, so small errors don't matter.
   const SPOTS = [
     { id:'witch', lvl:1, n:"Witch's Rock", r:'n', lat:10.7934, lon:-85.6765, swell:270, win:85, off:45, tide:[.4,1], min:3, max:10, k:1, pow:1, type:'beach',
@@ -55,10 +56,10 @@ const VSG = (() => {
     { id:'rocaloca', lvl:2, n:'Roca Loca', aka:'Perro Fino', r:'c', lat:9.5895, lon:-84.6253, swell:225, win:90, off:45, tide:[.45,1], min:5, max:12, k:1, pow:1, type:'reef',
       en:'Powerful right over rock on the headland just south of Jacó; needs a decent swell (5–6 ft) and mid to high tide. Hidden rocks. Perro Fino, next to it, is a low-tide reef.',
       es:'Derecha potente sobre roca en la punta al sur de Jacó; necesita buen swell (5–6 pies) y marea media a alta. Rocas escondidas. Perro Fino, al lado, es un arrecife de marea baja.' },
-    { id:'hermosa', lvl:1, n:'Playa Hermosa', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.45,.95], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
+    { id:'hermosa', lvl:1, n:'Playa Hermosa', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.3,.75], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
       en:'Powerful, hollow beach break. Wind often chops it up around midday, so go early.', es:'Beach break potente y tubero. El viento suele picarlo cerca del mediodía: mejor temprano.',
       cams:[['Surf Inn Hermosa','https://crsurfcam.com/'],['Backyard Hotel','https://www.backyardhotel.com/surfcam/']] },
-    { id:'hermosasur', lvl:1, n:'Hermosa South · The Tree', aka:'The Tree, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.45,.95], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
+    { id:'hermosasur', lvl:1, n:'Hermosa South · The Tree', aka:'The Tree, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.4,1], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
       en:'The southern stretch of Hermosa: fast, hollow and consistent, with strong rips. Spread out; miles of peaks break the same.',
       es:'El tramo sur de Hermosa: rápido, tubero y consistente, con corrientes fuertes. Hay kilómetros de picos parecidos para repartirse.' },
     { id:'tusubres', lvl:1, n:'Boca Tusubres', r:'c', lat:9.5347, lon:-84.5551, swell:200, win:100, off:30, tide:[.3,.9], min:3, max:8, k:.95, pow:0, type:'river',
@@ -250,7 +251,16 @@ const VSG = (() => {
     // Tide first (Creighton): off the break's tide it can't rate well, whatever the wind or swell.
     // Near the band (tide on its way in or out) at most Fair; well away from it, Poor.
     // tideOnly breaks (Jacó): outside the best-tide band it's Poor, full stop.
-    if (tide && td > 0) out = Math.min(out, spot.tideOnly || td > 0.25 ? 1 : 2);
+    if (tide && td > 0) {
+      let cap = spot.tideOnly || td > 0.25 ? 1 : 2;
+      // low = [smallFt, smallPer, bigFt, bigPer] (Hermosa): on the low-tide side a small, weak swell can still
+      // reach Fair, while a big or powerful one hits the shallow bank and closes out (Poor).
+      if (spot.low && tide.pos < spot.tide[0]) {
+        const [sf, sp, bf, bp] = spot.low;
+        if (f > bf || period > bp) cap = 1; else if (f <= sf && period <= sp) cap = 2;
+      }
+      out = Math.min(out, cap);
+    }
     return full ? [out, r] : out;
   }
 
