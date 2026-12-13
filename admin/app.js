@@ -60,7 +60,7 @@ const VSG = (() => {
       en:'The north end of Playa Hermosa, from Terrazas and Backyard down past The Tree (Almendro) to Hotel Tramonto, mid-beach. The punchiest part of Hermosa: fast, hollow, heavy peaks; best around mid tide, and lower tides work on smaller swells. Wind often chops it up around midday, so go early.',
       es:'El extremo norte de Playa Hermosa, desde Terrazas y Backyard, pasando El Almendro (The Tree), hasta el Hotel Tramonto, a mitad de playa. La parte más potente de Hermosa: picos rápidos, tuberos y pesados; mejor con marea media, y con swell pequeño también funciona en marea más baja. El viento suele picarlo cerca del mediodía: mejor temprano.',
       cams:[['Surf Inn Hermosa','https://crsurfcam.com/'],['Backyard Hotel','https://www.backyardhotel.com/surfcam/']] },
-    { id:'hermosasur', lvl:1, n:'Hermosa South', aka:'Playa Hermosa south end, Hermosa Palms, Corners, La Curva, Turtle Farm, Tulín river mouth', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.4,1], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1.3, pow:1, type:'beach',
+    { id:'hermosasur', lvl:1, n:'Hermosa South', aka:'Playa Hermosa south end, Hermosa Palms, Corners, La Curva, Turtle Farm, Tulín river mouth', r:'c', lat:9.5657, lon:-84.5920, rainy:1, swell:215, win:105, off:60, tide:[.4,1], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1.3, pow:1, type:'beach',
       en:'The south end of Playa Hermosa, from the middle of Hermosa Palms down past Corners, La Curva and Turtle Farm to the Tulín river mouth: more open to swell, so it runs bigger than the north end, but not quite as punchy. Still a punchy, heavy performance wave, yet the usual first stop for surfers new to Hermosa. Better from mid to high tide. Strong rips; spread out, miles of peaks.',
       es:'El extremo sur de Playa Hermosa, desde la mitad de Hermosa Palms, pasando Corners, La Curva y Turtle Farm, hasta la boca del río Tulín: más abierto al swell, así que suele estar más grande que el norte, pero no tan potente. Sigue siendo una ola potente y pesada de alto rendimiento, pero es la primera parada habitual para quien surfea Hermosa por primera vez. Mejor de marea media a alta. Corrientes fuertes; hay kilómetros de picos para repartirse.' },
     { id:'tusubres', lvl:1, n:'Boca Tusubres', r:'c', lat:9.5347, lon:-84.5551, swell:200, win:100, off:30, tide:[.3,.9], min:3, max:8, k:.95, pow:0, type:'river',
@@ -125,6 +125,7 @@ const VSG = (() => {
       bt:{soft:'Soft-top',long:'Longboard',mid:'Mid-length',fish:'Fish',short:'Shortboard',step:'Step-up',gun:'Gun'},
       why:{small:'Small and soft: float and glide win.',mush:'Weak, lumpy waves: you need volume to get going.',fun:'Fun size and clean: something that turns.',
         size:'Solid and clean: a performance board.',big:'Big and powerful: more length to paddle in early.',huge:'Serious size: a gun to get in and hold your line.',learn:'Learning size: wide, soft and stable.'},
+      mud:'Rainy season: river runoff makes the water murky down here. Most people surf the north end until a dry spell clears it.',
       warn:{beg:'Big for your level. Stay in the whitewater or pick a sheltered spot.',int:'Bigger than your comfort zone. Know your exit and watch the rips.',adv:'Heavy conditions. Only if you know this break.'},
       news:'News', newsEmpty:'Nothing posted right now.', shTitle:'Share the app', shText:'Show this code to a friend so they can scan it, or copy the link and send it.', shCopy:'Copy link', shCopied:'Link copied', shSend:'Send…', promo:'Featured',
       adm:{title:'Your promotion', hint:'Whatever you post here replaces the current one for everyone.', tEn:'Title (English)', bEn:'Message (English)', tEs:'Title (Spanish, optional)', bEs:'Message (Spanish, optional)',
@@ -154,6 +155,7 @@ const VSG = (() => {
       bt:{soft:'Softboard',long:'Longboard',mid:'Mid-length',fish:'Fish',short:'Shortboard',step:'Step-up',gun:'Gun'},
       why:{small:'Pequeño y suave: gana la flotación.',mush:'Olas flojas y picadas: necesitás volumen para arrancar.',fun:'Buen tamaño y limpio: algo que gire.',
         size:'Sólido y limpio: una tabla de performance.',big:'Grande y potente: más largo para remar temprano.',huge:'Tamaño serio: un gun para entrar y aguantar la línea.',learn:'Tamaño para aprender: ancha, suave y estable.'},
+      mud:'Temporada de lluvias: el agua del río ensucia esta zona. La mayoría surfea el extremo norte hasta que unos días secos la limpian.',
       warn:{beg:'Grande para tu nivel. Quedate en la espuma o buscá una playa protegida.',int:'Más grande que tu zona de confort. Conocé tu salida y cuidado con las corrientes.',adv:'Condiciones pesadas. Solo si conocés esta ola.'},
       news:'Noticias', newsEmpty:'No hay nada publicado por ahora.', shTitle:'Comparte la app', shText:'Muéstrale este código a un amigo para que lo escanee, o copia el enlace y envíaselo.', shCopy:'Copiar enlace', shCopied:'Enlace copiado', shSend:'Enviar…', promo:'Destacado',
       adm:{title:'Tu promoción', hint:'Lo que publiques acá reemplaza la promoción actual para todos.', tEn:'Título (inglés)', bEn:'Mensaje (inglés)', tEs:'Título (español, opcional)', bEs:'Mensaje (español, opcional)',
@@ -345,12 +347,18 @@ const VSG = (() => {
     return ev;
   }
 
+  // River runoff (spots with rainy:1, e.g. Hermosa South by the Tulín mouth): in the rainy season (June to mid-December)
+  // the water turns murky and nobody surfs it, so it rates Poor at most. A dry spell clears it: if under RAIN_MM fell in
+  // the previous 72 h, it rates normally. With no rain data in season, assume runoff.
+  const RAIN_MM = 15;
+  const rainSeason = d => { const mo = +d.slice(5, 7), dd = +d.slice(8, 10); return (mo >= 6 && mo <= 11) || (mo === 12 && dd <= 14); };
   // Build per-hour conditions for one spot from Open-Meteo marine + forecast responses.
   function build(spot, m, w) {
     const H = m.hourly, W = w && w.hourly;
     const wi = {}; if (W) W.time.forEach((t, i) => wi[t] = i);
     const sea = H.sea_level_height_msl || [];
     const ex = tides(H.time, sea);
+    const P = W && W.precipitation, cum = [0]; if (P) P.forEach((v, k) => cum.push(cum[k] + (v || 0)));
     const hours = H.time.map((t, i) => {
       const comps = [
         { h: H.swell_wave_height?.[i], t: H.swell_wave_period?.[i], d: H.swell_wave_direction?.[i] },
@@ -364,8 +372,9 @@ const VSG = (() => {
       const ws = windState(spot, wspd, wdir);
       const tide = tideAt(ex, sea, i);
       const per = s.lead ? s.lead.t : (comps[0].t || 0);
+      const mud = !!spot.rainy && rainSeason(t) && (!P || j == null || cum[j + 1] - cum[Math.max(0, j - 71)] >= RAIN_MM);
       return { t, d: t.slice(0, 10), hr: +t.slice(11, 13), s, comps, wspd, wdir, gust, ws, tide, per, sea: sea[i], sst: H.sea_surface_temperature?.[i], air, pow: power(comps),
-        ...(([r, sc]) => ({ r, sc }))(rating(spot, s, ws, wspd ?? 0, tide, per, true)) };
+        mud, ...(([r, sc]) => ({ r: mud ? Math.min(r, 1) : r, sc }))(rating(spot, s, ws, wspd ?? 0, tide, per, true)) };
     });
     return { hours, ex, sun: w && w.daily ? w.daily : null };
   }
@@ -401,7 +410,7 @@ const VSG = (() => {
     return { hourly: { time, swell_wave_height: sh, swell_wave_period: sp, swell_wave_direction: sd } };
   }
 
-  return { cap, fit, power, twilightMin, buildLong, swellEvents, sampleLong, SPOTS, REGIONS, BOARDS, T, angDiff, breaker, exposure, surf, windState, tides, tideAt, rating, board, build, sample, FT };
+  return { RAIN_MM, rainSeason, cap, fit, power, twilightMin, buildLong, swellEvents, sampleLong, SPOTS, REGIONS, BOARDS, T, angDiff, breaker, exposure, surf, windState, tides, tideAt, rating, board, build, sample, FT };
 })();
 
 if (typeof window !== 'undefined') {
@@ -497,7 +506,7 @@ if (typeof window !== 'undefined') {
     const la = SPOTS.map(s => s.lat).join(','), lo = SPOTS.map(s => s.lon).join(',');
     const [mar, fc] = await Promise.all([
       getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${MV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea`),
-      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn&timezone=${TZ}&forecast_days=7&past_days=1`),
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index,precipitation&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn&timezone=${TZ}&forecast_days=7&past_days=3`),
     ]);
     const M = arr(mar), F = arr(fc), raw = {};
     await Promise.all(SPOTS.map(async (s, i) => {
@@ -522,7 +531,7 @@ if (typeof window !== 'undefined') {
 
   // Saved forecast data is tied to how it was fetched and processed. Bump DATA_VERSION whenever that changes
   // (models, blend, sizing) so phones drop the old saved forecast and fetch fresh data at once.
-  const DATA_VERSION = 2, DATA_KEY = 'cache-v' + DATA_VERSION;
+  const DATA_VERSION = 3, DATA_KEY = 'cache-v' + DATA_VERSION;
   try { localStorage.removeItem((TH.id || 'surf') + '.cache'); } catch {} // the old, unversioned saved forecast
   async function load(force) {
     const c = store.get(DATA_KEY, null);
@@ -690,7 +699,7 @@ if (typeof window !== 'undefined') {
         <span><b>${esc(L.water)}</b>${tmp(h.sst)}</span>
         ${link ? '' : `<span><b>${esc(L.airT)}</b>${tmp(h.air)}${uvTxt(d, h.d) ? ` · ${esc(uvTxt(d, h.d))}` : ''}</span>`}
         ${link ? '' : `<span><b>${esc(L.energy)}</b>${Math.round(h.pow)} kW/m · ${esc(L.eLvl[eIdx(h.pow)])}</span>`}
-      </div></${link ? 'a' : 'div'}>`;
+      </div>${h.mud ? `<div class="warn">${esc(L.mud)}</div>` : ''}</${link ? 'a' : 'div'}>`;
   }
 
   function promoCard(p, short) {
