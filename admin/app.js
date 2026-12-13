@@ -105,7 +105,7 @@ const VSG = (() => {
     en: { app:'Surf Report', sub:'Costa Rica Pacific',  tSpots:'Surf', tQuiver:'My quiver', tNews:'News', yours:'Your breaks', all:'All Pacific breaks',
       rate:['Flat','Poor','Fair','Good','Epic'], ws:{glassy:'Glassy',off:'Offshore','xoff':'Cross-offshore',cross:'Cross-shore','xon':'Cross-onshore',on:'Onshore'},
       tide:'Tide', rising:'rising', falling:'falling', low:'Low', high:'High', mid:'Mid', water:'Water', wind:'Wind', period:'Period', swell:'Swell',
-      primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
+      primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', sessT:'Best sessions (on the tide)', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
       cams:'Live cams', nearCam:'No cam here yet. Nearest:', noCam:'No public cam found for this break yet.', about:'About the break', back:'All breaks',
       no:{lvl:'Not a break for you yet',big:'Too big for you today'},
       noTxt:{beg:'{s} is not a place to learn. Even at 1–2 ft it has strong rips and a hard shorebreak, and people get into real trouble. Learn somewhere mellower, ideally with an instructor.',
@@ -134,7 +134,7 @@ const VSG = (() => {
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tQuiver:'Mis tablas', tNews:'Noticias', yours:'Tus playas', all:'Todo el Pacífico',
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
       tide:'Marea', rising:'subiendo', falling:'bajando', low:'Baja', high:'Alta', mid:'Media', water:'Agua', wind:'Viento', period:'Período', swell:'Swell',
-      primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
+      primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', sessT:'Mejores sesiones (con la marea)', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
       cams:'Cámaras en vivo', nearCam:'Aún no hay cámara aquí. La más cercana:', noCam:'No encontramos una cámara pública para esta playa.', about:'Sobre la ola', back:'Todas las playas',
       no:{lvl:'Todavía no es una ola para vos',big:'Muy grande para vos hoy'},
       noTxt:{beg:'{s} no es para aprender. Aun con 1–2 pies tiene corrientes fuertes y una orilla que revienta duro, y la gente se mete en problemas serios. Aprendé en un lugar más tranquilo, idealmente con instructor.',
@@ -586,6 +586,25 @@ if (typeof window !== 'undefined') {
     const es = st.lang === 'es', ap = h => (h % 24) < 12 ? (es ? ' a. m.' : 'am') : (es ? ' p. m.' : 'pm'), x = h => (h % 12) || 12;
     return ap(a) === ap(b) ? `${x(a)}–${x(b)}${ap(b)}` : `${x(a)}${ap(a)}–${x(b)}${ap(b)}`;
   }
+  // "5:25–8:10 AM", "11:40 AM–2:05 PM".
+  function tRange(a, b) {
+    const A = t12(a * 60), B = t12(b * 60), i = A.indexOf(' '), j = B.indexOf(' ');
+    return A.slice(i) === B.slice(j) ? `${A.slice(0, i)}–${B}` : `${A}–${B}`;
+  }
+  // A day's surf sessions: the daylight windows when the tide is in the break's best band (tide decides the time).
+  // Each one is rated by the best hour inside it, so wind and size still set its color. Breaks that work on all
+  // tides, or days whose good tide falls outside daylight, use the best 3-hour stretch instead.
+  function daySessions(spot, d, dd, hs) {
+    if (spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95) return null;
+    const tw = bestWindows(spot, d, dd); if (!tw || !tw.length) return null;
+    const better = (x, m) => x.r > m.r || (x.r === m.r && ((x.sc ?? 0) > (m.sc ?? 0) || ((x.sc ?? 0) === (m.sc ?? 0) && x.s.hi > m.s.hi)));
+    return tw.map(([a, b]) => {
+      const mid = (a + b) / 2, inH = hs.filter(x => x.hr + 0.5 >= a && x.hr + 0.5 <= b);
+      const pool = inH.length ? inH : [hs.reduce((m, x) => Math.abs(x.hr + 0.5 - mid) < Math.abs(m.hr + 0.5 - mid) ? x : m)];
+      const best = pool.reduce((m, x) => better(x, m) ? x : m);
+      return { a, b, r: best.r, sc: best.sc ?? 0, best };
+    });
+  }
   function daysBlock(spot, d) {
     const L = t(), h = d.hours[nowIdx(d)];
     const allDays = [...new Set(d.hours.map(x => x.d))], ti = Math.max(0, allDays.indexOf(h.d)), days = allDays.slice(Math.max(0, ti - 1), ti + 7);
@@ -595,16 +614,27 @@ if (typeof window !== 'undefined') {
       // The day's color is its best 3-hour session, rated by the weakest hour in it, so a day only shows Good
       // when conditions hold for a real session (not one glassy hour at dawn). Size and the tap-open readout
       // come from the best hour inside that session.
-      const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs), best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && (b.sc ?? 0) > (a.sc ?? 0)) ? b : a); // best hour: best tide and wind within the session
+      const sess = daySessions(spot, d, dd, hs);
+      let r, best, label;
+      if (sess) {
+        const top = sess.reduce((m, x) => x.r > m.r || (x.r === m.r && x.sc > m.sc) ? x : m);
+        r = top.r; best = top.best; label = sess.slice(0, 2).map(x => `${L.rate[x.r]} ${tRange(x.a, x.b)}`).join(' · ');
+      } else {
+        const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs);
+        best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && (b.sc ?? 0) > (a.sc ?? 0)) ? b : a); r = win.r;
+        label = `${L.rate[win.r]} ${hourSpan(win.w[0].hr, win.w[win.w.length - 1].hr + 1)}`;
+      }
       const lo = best.s.lo, hi = best.s.hi, open = st.dopen === dd;
-      return `<button type="button" class="d${open ? ' open' : ''}" data-day="${esc(dd)}" aria-expanded="${open}"><span class="dl${dd < h.d ? ' past' : ''}">${esc(dd === h.d ? L.today : dd < h.d ? L.yesterday : dayName(dd))}<small>${esc(dShort(dd))}</small></span><div><div class="track"><div class="fill r${win.r}" style="width:${Math.max(6, hi / maxHi * 100).toFixed(0)}%"></div></div></div>
-        <span class="num" style="text-align:end">${ht(lo, hi)} ${hu()} <i class="chev">${open ? '▴' : '▾'}</i></span><span></span><small class="note"><b>${esc(L.rate[win.r])} ${esc(hourSpan(win.w[0].hr, win.w[win.w.length - 1].hr + 1))}</b>${best.s.lead ? ` · ${esc(L.swell)} ${Math.round(best.s.lead.t)}s ${compass(best.s.lead.d)}` : ''}</small></button>${open ? dayPanel(spot, d, dd, best, hs) : ''}`;
+      return `<button type="button" class="d${open ? ' open' : ''}" data-day="${esc(dd)}" aria-expanded="${open}"><span class="dl${dd < h.d ? ' past' : ''}">${esc(dd === h.d ? L.today : dd < h.d ? L.yesterday : dayName(dd))}<small>${esc(dShort(dd))}</small></span><div><div class="track"><div class="fill r${r}" style="width:${Math.max(6, hi / maxHi * 100).toFixed(0)}%"></div></div></div>
+        <span class="num" style="text-align:end">${ht(lo, hi)} ${hu()} <i class="chev">${open ? '▴' : '▾'}</i></span><span></span><small class="note"><b>${esc(label)}</b>${best.s.lead && !(sess && sess.length > 1) ? ` · ${esc(L.swell)} ${Math.round(best.s.lead.t)}s ${compass(best.s.lead.d)}` : ''}</small></button>${open ? dayPanel(spot, d, dd, best, hs, sess) : ''}`;
     }).join('');
   }
-  function dayPanel(spot, d, dd, h, hs) {
+  function dayPanel(spot, d, dd, h, hs, sess) {
     const L = t(), airs = hs.map(x => x.air).filter(x => x != null), airHi = airs.length ? Math.max(...airs) : null;
     const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === dd).map(e => `${e.hi ? L.high : L.low} ${exTime(d, e)}`).join(' · ');
-    return `<div class="dpanel"><div class="dtop"><b>${esc(L.bestAt)} ${t12(h.hr * 60, true)} · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>
+    const top = sess ? `<div class="dtop"><b>${esc(L.sessT)}</b></div>${sess.map(x => `<div class="dtop sess"><span>${esc(tRange(x.a, x.b))} · <span class="num">${ht(x.best.s.lo, x.best.s.hi)} ${hu()}</span></span> ${chip(x.r)}</div>`).join('')}`
+      : `<div class="dtop"><b>${esc(L.bestAt)} ${t12(h.hr * 60, true)} · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>`;
+    return `<div class="dpanel">${top}
       <div class="row">
         <span><b>${esc(L.wind)}</b>${h.wdir != null ? arrow(h.wdir) : ''} ${esc(L.ws[h.ws] || '–')} · ${spd(h.wspd)}${h.wdir != null ? ' ' + compass(h.wdir) : ''}${h.gust != null ? `, ${esc(L.gusts)} ${spd(h.gust)}` : ''}</span>
         <span class="wide"><b>${esc(L.swells)}</b>${swellsOf(h).slice(0, 3).map(c => `<span class="sl">${swellLine(c)}</span>`).join('') || '–'}</span>
@@ -701,16 +731,27 @@ if (typeof window !== 'undefined') {
     return lo === hi ? L.tl[lo] : `${L.tl[lo]} ${L.tlTo} ${L.tl[hi].toLowerCase()}`;
   }
   const inBand = (spot, td) => td && td.pos >= spot.tide[0] - 0.05 && td.pos <= spot.tide[1] + 0.05;
-  // Today's stretches of daylight (first light to last light) when the tide is in the break's best band, by quarter hour.
+  // Tide position (0 = low, 1 = high) at hour x of a day, worked out from the high and low tide times themselves
+  // (a half-cosine from each low to the next high), so the best-tide windows line up with the tide times shown.
+  function tidePosAt(d, day, x) {
+    const i0 = d.hours.findIndex(h => h.d === day && h.hr === 0); if (i0 < 0) return null;
+    const gi = i0 + x; let p = null, n = null;
+    for (const e of d.ex) { if (e.i <= gi) p = e; else { n = e; break; } }
+    if (!p || !n || p.hi === n.hi) return null;
+    const c = 0.5 - 0.5 * Math.cos(Math.PI * (gi - p.i) / (n.i - p.i));
+    return { pos: p.hi ? 1 - c : c };
+  }
+  // A day's stretches of daylight (first light to last light) when the tide is in the break's best band, to 5 minutes.
   function bestWindows(spot, d, day) {
-    const lt = light(spot, d, day), hs = d.hours.filter(h => h.d === day && h.tide);
-    if (!lt || hs.length < 6) return null;
-    const at = x => { const k = Math.floor(x), h0 = hs.find(h => h.hr === k), h1 = hs.find(h => h.hr === k + 1) || h0; if (!h0) return null;
+    const lt = light(spot, d, day); if (!lt) return null;
+    const hs = d.hours.filter(h => h.d === day && h.tide);
+    const near = x => { const k = Math.floor(x), h0 = hs.find(h => h.hr === k), h1 = hs.find(h => h.hr === k + 1) || h0; if (!h0) return null;
       return { pos: h0.tide.pos + (h1.tide.pos - h0.tide.pos) * (x - k) }; };
-    const w = []; let s = null;
-    for (let x = Math.ceil(lt.fl * 4) / 4; x <= lt.ll; x += 0.25) {
-      const ok = inBand(spot, at(x));
-      if (ok && s == null) s = x; if ((!ok || x + 0.25 > lt.ll) && s != null) { const e = ok ? x : x - 0.25; if (e - s >= 0.5) w.push([s, e]); s = null; }
+    const at = x => tidePosAt(d, day, x) || near(x), w = []; let s = null;
+    for (let k = Math.ceil(lt.fl * 12); k / 12 <= lt.ll + 1e-9; k++) {
+      const x = k / 12, ok = inBand(spot, at(x)), last = (k + 1) / 12 > lt.ll + 1e-9;
+      if (ok && s == null) s = x;
+      if ((!ok || last) && s != null) { const e = ok ? Math.min(x, lt.ll) : x - 1 / 12; if (e - s >= 0.5) w.push([s, e]); s = null; }
     }
     return w;
   }
