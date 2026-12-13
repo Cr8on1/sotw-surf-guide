@@ -46,7 +46,7 @@ const VSG = (() => {
     { id:'herradura', lvl:2, n:'Herradura · La Isla', aka:'Herradura, The Island', r:'c', lat:9.6351, lon:-84.6616, swell:225, win:60, off:60, tide:[0,.5], min:5, max:12, k:.9, pow:1, type:'reef',
       en:'Left over rocky reef with sand near the island; needs 5–6 ft of W–SW swell to start working. Low to mid tide. Access by boat or a hard 40-minute walk.',
       es:'Izquierda sobre arrecife rocoso con arena cerca de la isla; necesita 5–6 pies de swell del O–SO para empezar. Marea baja a media. Acceso en bote o caminando 40 minutos duros.' },
-    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.6,1], min:2, max:7, k:.85, pow:0, type:'beach',
+    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], min:2, max:7, k:.85, pow:0, type:'beach',
       en:'Sheltered bay, so it runs smaller than Hermosa on south swells. The north end breaks bigger; the south end is mellower.',
       es:'Bahía protegida: con swell del sur rompe más pequeño que Hermosa. El lado norte rompe más grande; el sur es más tranquilo.',
       cams:[['Tortuga Surf Camp (LocalView)','https://localview.live/en/merchant/tortuga-surf-camp'],['Club del Mar (LocalView)','https://localview.live/en/merchant/club-del-mar-resort-condos']] },
@@ -586,7 +586,8 @@ if (typeof window !== 'undefined') {
     const es = st.lang === 'es', ap = h => (h % 24) < 12 ? (es ? ' a. m.' : 'am') : (es ? ' p. m.' : 'pm'), x = h => (h % 12) || 12;
     return ap(a) === ap(b) ? `${x(a)}–${x(b)}${ap(b)}` : `${x(a)}${ap(a)}–${x(b)}${ap(b)}`;
   }
-  // "5:25–8:10 AM", "11:40 AM–2:05 PM".
+  // "5:25–8:10 AM", "11:40 AM–2:05 PM", or "Now–8:10 AM" for a session that's on right now.
+  const sRange = x => x.now ? `${t().now}–${t12(x.b * 60)}` : tRange(x.a, x.b);
   function tRange(a, b) {
     const A = t12(a * 60), B = t12(b * 60), i = A.indexOf(' '), j = B.indexOf(' ');
     return A.slice(i) === B.slice(j) ? `${A.slice(0, i)}–${B}` : `${A}–${B}`;
@@ -598,12 +599,19 @@ if (typeof window !== 'undefined') {
     if (spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95) return null;
     const tw = bestWindows(spot, d, dd); if (!tw || !tw.length) return null;
     const better = (x, m) => x.r > m.r || (x.r === m.r && ((x.sc ?? 0) > (m.sc ?? 0) || ((x.sc ?? 0) === (m.sc ?? 0) && x.s.hi > m.s.hi)));
-    return tw.map(([a, b]) => {
+    let out = tw.map(([a, b]) => {
       const mid = (a + b) / 2, inH = hs.filter(x => x.hr + 0.5 >= a && x.hr + 0.5 <= b);
       const pool = inH.length ? inH : [hs.reduce((m, x) => Math.abs(x.hr + 0.5 - mid) < Math.abs(m.hr + 0.5 - mid) ? x : m)];
       const best = pool.reduce((m, x) => better(x, m) ? x : m);
       return { a, b, r: best.r, sc: best.sc ?? 0, best };
     });
+    // Today: a session that's on right now reads "Now–…", and sessions already over drop off (unless all are over).
+    if (dd === local().slice(0, 10)) {
+      const p = crNow(), nowH = +p.hour + +p.minute / 60, left = out.filter(x => x.b > nowH);
+      if (left.length) out = left;
+      out.forEach(x => { x.now = x.a <= nowH && nowH < x.b; });
+    }
+    return out;
   }
   function daysBlock(spot, d) {
     const L = t(), h = d.hours[nowIdx(d)];
@@ -618,7 +626,7 @@ if (typeof window !== 'undefined') {
       let r, best, label;
       if (sess) {
         const top = sess.reduce((m, x) => x.r > m.r || (x.r === m.r && x.sc > m.sc) ? x : m);
-        r = top.r; best = top.best; label = sess.slice(0, 2).map(x => `${L.rate[x.r]} ${tRange(x.a, x.b)}`).join(' · ');
+        r = top.r; best = top.best; label = sess.slice(0, 2).map(x => `${L.rate[x.r]} ${sRange(x)}`).join(' · ');
       } else {
         const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs);
         best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && (b.sc ?? 0) > (a.sc ?? 0)) ? b : a); r = win.r;
@@ -632,7 +640,7 @@ if (typeof window !== 'undefined') {
   function dayPanel(spot, d, dd, h, hs, sess) {
     const L = t(), airs = hs.map(x => x.air).filter(x => x != null), airHi = airs.length ? Math.max(...airs) : null;
     const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === dd).map(e => `${e.hi ? L.high : L.low} ${exTime(d, e)}`).join(' · ');
-    const top = sess ? `<div class="dtop"><b>${esc(L.sessT)}</b></div>${sess.map(x => `<div class="dtop sess"><span>${esc(tRange(x.a, x.b))} · <span class="num">${ht(x.best.s.lo, x.best.s.hi)} ${hu()}</span></span> ${chip(x.r)}</div>`).join('')}`
+    const top = sess ? `<div class="dtop"><b>${esc(L.sessT)}</b></div>${sess.map(x => `<div class="dtop sess"><span>${esc(sRange(x))} · <span class="num">${ht(x.best.s.lo, x.best.s.hi)} ${hu()}</span></span> ${chip(x.r)}</div>`).join('')}`
       : `<div class="dtop"><b>${esc(L.bestAt)} ${t12(h.hr * 60, true)} · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>`;
     return `<div class="dpanel">${top}
       <div class="row">
