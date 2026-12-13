@@ -1,5 +1,5 @@
 /* School of the World theme, after schooloftheworld.org: sand background, teal and sky blues, a sunset header like their
-   sunset surf photos, hand-lettered Amatic SC headings over Josefin Slab text. Rating colors stay the core's, same as every brand. */
+   sunset surf photos, hand-lettered Amatic SC headings over Josefin Slab text. Header logo: the school's white logo (logo.png); app icons: icon.png. Rating colors stay the core's, same as every brand. */
 @font-face{font-family:"Amatic SC";font-weight:700;font-display:swap;src:url(fonts/amatic-sc-700.woff2) format("woff2")}
 @font-face{font-family:"Josefin Slab";font-weight:400;font-display:swap;src:url(fonts/josefin-slab-400.woff2) format("woff2")}
 @font-face{font-family:"Josefin Slab";font-weight:600 800;font-display:swap;src:url(fonts/josefin-slab-700.woff2) format("woff2")}
@@ -15,14 +15,14 @@ h1,h2,h3{letter-spacing:.02em}
 header{border-bottom:3px solid var(--coral)}
 header h1{font-size:40px;white-space:nowrap;line-height:.9}
 header .tt span{font-size:15px;white-space:nowrap;opacity:.92;margin-top:2px}
-header .logo{width:74px;height:74px}
+header .logo{width:110px;height:66px}header .logo img{width:100%;height:100%;display:block;object-fit:contain}
 header .togs{flex-direction:column;gap:8px;align-self:center}
 header .tog{border-color:rgba(255,255,255,.45);overflow:visible}
 header .tog button{position:relative;min-height:26px;padding:0 7px;font-family:system-ui,Roboto,sans-serif;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.78);border-radius:999px}
 header .tog button[aria-pressed=true]{background:rgba(255,255,255,.24);color:#fff}
 header .tog button::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-4px}
 header .tog + .tog button::after{top:-4px;bottom:-10px}
-@media (max-width:374px){header .logo{width:64px;height:64px}header h1{font-size:35px}}
+@media (max-width:374px){header .logo{width:96px;height:58px}header h1{font-size:36px}}
 
 /* Section titles: hand-lettered, teal, with a thin wave line. */
 .sec{font-size:36px;color:var(--accent);border-left:0;padding-left:0;margin:26px 0 6px;display:flex;align-items:center;gap:10px}

@@ -7,14 +7,14 @@ window.THEME = {
  },
  "strings": {
   "en": {
-   "app": "SOTW Surf Guide",
-   "sub": "Staff app · post school news",
+   "app": "Surf Guide",
+   "sub": "Staff app",
    "news": "From the school",
    "tNews": "News"
   },
   "es": {
-   "app": "SOTW Guía de Surf",
-   "sub": "App del equipo · publicar noticias",
+   "app": "Guía de Surf",
+   "sub": "App del equipo",
    "news": "De la escuela",
    "tNews": "Noticias"
   }

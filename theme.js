@@ -7,14 +7,14 @@ window.THEME = {
  },
  "strings": {
   "en": {
-   "app": "SOTW Surf Guide",
-   "sub": "School of the World · Jacó",
+   "app": "Surf Guide",
+   "sub": "Jacó · Costa Rica",
    "news": "From the school",
    "tNews": "News"
   },
   "es": {
-   "app": "SOTW Guía de Surf",
-   "sub": "School of the World · Jacó",
+   "app": "Guía de Surf",
+   "sub": "Jacó · Costa Rica",
    "news": "De la escuela",
    "tNews": "Noticias"
   }
