@@ -106,7 +106,8 @@ const VSG = (() => {
   const BOARDS = ['soft','long','mid','fish','short','step','gun'];
 
   const T = {
-    en: { app:'Surf Report', sub:'Costa Rica Pacific',  tSpots:'Surf', tQuiver:'My quiver', tNews:'News', yours:'Your breaks', all:'All Pacific breaks',
+    en: { app:'Surf Report', sub:'Costa Rica Pacific',  tSpots:'Surf', tMap:'Map', tQuiver:'My quiver', tNews:'News',
+      map:{title:'Swell map', note:'Colour is the main swell’s height out at sea; arrows show which way it’s heading. Pins are each break’s rating at that time. Drag to move, pinch to zoom: right in to one beach, or out to the whole Pacific to see where a swell starts.', upd:'Updated', noData:'The swell map isn’t available right now. Check your connection and try again.', tap:'Tap a break or the water for details.', open:'Open report', swell:'Swell', play:'Play', pause:'Pause', time:'Forecast time', now:'now', zin:'Zoom in', zout:'Zoom out', nr:'Not rated for this time', show:'Show', size:'Size', period:'Period', noteP:'Colour is the main swell’s period, the seconds between waves. Long-period groundswell (bright) is easy to follow as it travels out from the storm that made it; press play to watch a pulse move across the ocean.', osm:'Coastline: GSHHG (Wessel & Smith) and Natural Earth.'}, yours:'Your breaks', all:'All Pacific breaks',
       rate:['Flat','Poor','Fair','Good','Epic'], ws:{glassy:'Glassy',off:'Offshore','xoff':'Cross-offshore',cross:'Cross-shore','xon':'Cross-onshore',on:'Onshore'},
       tide:'Tide', rising:'rising', falling:'falling', low:'Low', high:'High', mid:'Mid', water:'Water', wind:'Wind', period:'Period', swell:'Swell',
       primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', sessT:'Best sessions (on the tide)', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
@@ -136,7 +137,8 @@ const VSG = (() => {
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
       noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
-    es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tQuiver:'Mis tablas', tNews:'Noticias', yours:'Tus playas', all:'Todo el Pacífico',
+    es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
+      map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell no está disponible ahora. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico',
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
       tide:'Marea', rising:'subiendo', falling:'bajando', low:'Baja', high:'Alta', mid:'Media', water:'Agua', wind:'Viento', period:'Período', swell:'Swell',
       primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', sessT:'Mejores sesiones (con la marea)', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
@@ -952,6 +954,260 @@ if (typeof window !== 'undefined') {
 
   // ---------- render + events ----------
   let installEvt = null;
+  // ---------- swell map ----------
+  // Data comes from the surf-map repo on the same site. A GitHub Action pulls Open-Meteo Marine (primary swell) every 6 hours:
+  // map.json covers Central America (0.5°, 3-hour steps), basin.json the whole Pacific (3°, 6-hour steps, loaded only once
+  // someone zooms out that far). land.json is the coastline (GSHHG full resolution along Costa Rica, Natural Earth elsewhere),
+  // basin_land.json the Pacific rim. Longitudes run continuously west of -180 so the Pacific isn't cut at the date line.
+  const MAP_BASE = '/surf-map/';
+  const MPAL = [[0, [11, 26, 58]], [2, [31, 58, 138]], [4, [91, 42, 160]], [6, [163, 42, 156]], [8, [224, 69, 123]], [11, [247, 146, 108]], [15, [255, 227, 189]]]; // swell height in ft → colour
+  const MCS = Math.cos(9.5 * Math.PI / 180), MKMAX = 8000, BASIN_BOX = [-208, -60, -70, 57];
+  // Atlantic side (Gulf of Mexico, Caribbean), painted over so Pacific colour never smears across the isthmus; it runs over land, which is drawn on top.
+  const ATL = new Path2D(); [[-100, 62], [-100, 19.5], [-96.5, 18.5], [-94.5, 17], [-91.5, 16], [-89, 14.7], [-87.3, 13.9], [-86.2, 12.5], [-85.4, 11.3], [-84.3, 10.3], [-83.4, 9.6],
+    [-82.3, 8.95], [-80.8, 8.75], [-79.7, 9.25], [-78.5, 9.3], [-77.2, 8.3], [-76, 7.6], [-74, 6], [-60, 6], [-60, 62]].forEach(([x, y], i) => i ? ATL.lineTo(x, -y) : ATL.moveTo(x, -y)); ATL.closePath();
+  const mp = { R: null, B: null, at: 0, busy: false, err: false, bBusy: false, bTried: 0 };
+  st.map = { frame: null, view: null, play: false, sel: null, layer: store.get('mlayer', 'h') }; // layer: h = swell size, p = swell period
+  const mScale = v => st.map.layer === 'p' ? (v.per == null ? null : (v.per - 6) / 14 * 15) : v.h * FT; // both on the palette's 0–15 range (period 6–20 s)
+  const mpal = ft => { if (ft <= MPAL[0][0]) return MPAL[0][1]; for (let i = 1; i < MPAL.length; i++) if (ft <= MPAL[i][0]) { const [a, A] = MPAL[i - 1], [b, B] = MPAL[i], u = (ft - a) / (b - a); return A.map((v, k) => Math.round(v + (B[k] - v) * u)); } return MPAL[MPAL.length - 1][1]; };
+  const mMs = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13));
+  const ringsPath = rings => { const P = new Path2D(); rings.forEach(r => { r.forEach(([x, y], i) => i ? P.lineTo(x, -y) : P.moveTo(x, -y)); P.closePath(); }); return P; };
+  // One swell layer: grid, bytes, sea lookup and a colour fill that runs up under the coast (the ATL mask keeps it off the Atlantic side).
+  function mkLayer(m) {
+    const g = m.grid, n = m.pts.length, bin = atob(m.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const N = g.rows * g.cols, sea = new Int32Array(N).fill(-1); m.pts.forEach(([r, c], p) => { sea[r * g.cols + c] = p; });
+    const cell = Int32Array.from(sea); (m.skip || []).forEach(([r, c]) => { cell[r * g.cols + c] = -2; });
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      const i = r * g.cols + c; if (cell[i] !== -1) continue; let best = -1, bd = 9;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= g.rows || cc >= g.cols) continue;
+        const j = rr * g.cols + cc, d = dr * dr + dc * dc; if (sea[j] >= 0 && d < bd) { bd = d; best = sea[j]; } }
+      cell[i] = best;
+    }
+    return { m, g, n, bytes, sea, cell, t0: mMs(m.t0), stepH: m.stepH, frames: m.frames, box: [g.lon0, g.lat0, g.lon0 + (g.cols - 1) * g.step, g.lat0 + (g.rows - 1) * g.step], hk: null, hc: null };
+  }
+  // the layer's own frame for a map time (the whole-Pacific layer has 6-hour steps and may come from an earlier run)
+  const lFrame = (L, time) => { const k = Math.round((mMs(time) - L.t0) / (L.stepH * 3600e3)); return k >= 0 && k < L.frames ? k : -1; };
+  const mVal = (L, k, p) => { const o = k * 3 * L.n, h = L.bytes[o + p], per = L.bytes[o + L.n + p], d = L.bytes[o + 2 * L.n + p];
+    return h === 255 ? null : { h: h / 10, per: per === 255 ? null : per, dir: d === 255 ? null : d * 2 }; };
+  const mHt = m => st.units === 'm' ? m.toFixed(1) : String(Math.round(m * FT));
+  async function mapLoad(force) {
+    if (mp.busy || (!force && mp.R && Date.now() - mp.at < 30 * 60e3)) return;
+    mp.busy = true;
+    try {
+      const [land, m] = await Promise.all([mp.land ? Promise.resolve(mp.land) : getJSON(MAP_BASE + 'land.json'), getJSON(MAP_BASE + 'map.json')]);
+      const R = mkLayer(m), times = [...Array(m.frames)].map((_, k) => new Date(R.t0 + k * m.stepH * 3600e3).toISOString().slice(0, 13) + ':00');
+      Object.assign(mp, { land, R, times, landP: mp.landP || ringsPath(land.land), at: Date.now(), err: false });
+      if (!mp.bordP) { const P = new Path2D(); land.borders.forEach(l => l.forEach(([x, y], i) => i ? P.lineTo(x, -y) : P.moveTo(x, -y))); mp.bordP = P; }
+      if (st.map.frame == null || st.map.frame >= times.length) { const now = local(); let f = 0; times.forEach((x, k) => { if (x <= now) f = k; }); st.map.frame = f; }
+      if (mp.B && force) { mp.B = null; mp.bTried = 0; }
+    } catch (e) { mp.err = !mp.R; }
+    mp.busy = false;
+  }
+  async function basinLoad() {
+    if (mp.B || mp.bBusy || Date.now() - mp.bTried < 60e3) return; mp.bBusy = true; mp.bTried = Date.now();
+    try { const [bl, b] = await Promise.all([mp.bLand ? Promise.resolve(mp.bLand) : getJSON(MAP_BASE + 'basin_land.json'), getJSON(MAP_BASE + 'basin.json')]);
+      mp.bLand = bl; mp.bLandP = mp.bLandP || ringsPath(bl.land); mp.B = mkLayer(b); mapDraw(); } catch (e) {}
+    mp.bBusy = false;
+  }
+  function heatCanvas(L, k) {
+    const key = k + st.map.layer; if (L.hk === key) return L.hc;
+    const g = L.g, cv = L.hc || (L.hc = document.createElement('canvas')); cv.width = g.cols; cv.height = g.rows;
+    const cx = cv.getContext('2d'), im = cx.createImageData(g.cols, g.rows);
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      const p = L.cell[r * g.cols + c]; if (p < 0) continue; const v = mVal(L, k, p); if (!v) continue; const sc = mScale(v); if (sc == null) continue;
+      const [R, G, B] = mpal(sc), o = ((g.rows - 1 - r) * g.cols + c) * 4;
+      im.data[o] = R; im.data[o + 1] = G; im.data[o + 2] = B; im.data[o + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0); L.hk = key; return cv;
+  }
+  // View: centre lon/lat and k = screen px per degree of latitude (longitude shrunk by cos 9.5°, a flat map centred on Costa Rica).
+  const kFit = (W, box) => W / ((box[2] - box[0]) * MCS);
+  function mClamp(W, H) {
+    const v = st.map.view, b = BASIN_BOX; H = H || W;
+    v.k = Math.min(MKMAX, Math.max(kFit(W, b), v.k));
+    const hw = W / 2 / (v.k * MCS), hh = H / 2 / v.k, fit = (c, lo, hi, h) => hi - lo <= 2 * h ? (lo + hi) / 2 : Math.min(hi - h, Math.max(lo + h, c));
+    v.lon = fit(v.lon, b[0], b[2], hw); v.lat = fit(v.lat, b[1], b[3], hh);
+  }
+  function mXf(cv) {
+    const v = st.map.view, dpr = devicePixelRatio || 1, sx = v.k * MCS * dpr, sy = v.k * dpr;
+    return { dpr, sx, sy, ex: cv.width / 2 - v.lon * sx, ey: cv.height / 2 + v.lat * sy };
+  }
+  const mRates = () => [0, 1, 2, 3, 4].map(i => getComputedStyle(document.documentElement).getPropertyValue('--r' + i).trim() || '#999');
+  function mSpotAt(s, f) { const d = st.data && st.data[s.id]; return d ? d.hours.find(h => h.t === mp.times[f]) || null : null; }
+  // Draw only the part of a layer's heat image that's on screen (a full-size draw at beach zoom would be enormous).
+  function drawHeat(cx, cv, X, L, k) {
+    const img = heatCanvas(L, k), g = L.g, s = g.step, x0 = g.lon0 - s / 2, yTop = g.lat0 + (g.rows - 1) * s + s / 2;
+    const vl = -X.ex / X.sx, vr = (cv.width - X.ex) / X.sx, vt = X.ey / X.sy, vb = (X.ey - cv.height) / X.sy;
+    let c0 = Math.floor((vl - x0) / s) - 1, c1 = Math.ceil((vr - x0) / s) + 1, r0 = Math.floor((yTop - vt) / s) - 1, r1 = Math.ceil((yTop - vb) / s) + 1;
+    c0 = Math.max(0, c0); r0 = Math.max(0, r0); c1 = Math.min(g.cols, c1); r1 = Math.min(g.rows, r1); if (c1 <= c0 || r1 <= r0) return;
+    const dx = (x0 + c0 * s) * X.sx + X.ex, dy = -(yTop - r0 * s) * X.sy + X.ey;
+    cx.drawImage(img, c0, r0, c1 - c0, r1 - r0, dx, dy, (c1 - c0) * s * X.sx, (r1 - r0) * s * X.sy);
+  }
+  function arrows(cx, cv, X, L, k, skipBox) {
+    const g = L.g, s = g.step, stride = Math.max(1, Math.ceil(34 / (s * st.map.view.k))), dpr = X.dpr;
+    L.m.pts.forEach(([r, c], p) => {
+      if (r % stride || c % stride) return; const lon = g.lon0 + c * s, lat = g.lat0 + r * s;
+      if (skipBox && lon >= skipBox[0] && lon <= skipBox[2] && lat >= skipBox[1] && lat <= skipBox[3]) return;
+      const x = lon * X.sx + X.ex, y = -lat * X.sy + X.ey; if (x < -10 || y < -10 || x > cv.width + 10 || y > cv.height + 10) return;
+      const v = mVal(L, k, p); if (!v || v.dir == null) return;
+      const a = (v.dir + 180) * Math.PI / 180, len = (5.5 + Math.min(4, (v.per || 10) / 4)) * dpr, dx = Math.sin(a) * len, dy = -Math.cos(a) * len;
+      cx.beginPath(); cx.moveTo(x - dx, y - dy); cx.lineTo(x + dx * .55, y + dy * .55); cx.stroke();
+      const hx = x + dx, hy = y + dy, w = 3.2 * dpr, nx = -dy / len * w, ny = dx / len * w;
+      cx.beginPath(); cx.moveTo(hx, hy); cx.lineTo(hx - dx * .5 + nx, hy - dy * .5 + ny); cx.lineTo(hx - dx * .5 - nx, hy - dy * .5 - ny); cx.closePath(); cx.fill();
+    });
+  }
+  let mRaf = 0;
+  const mapDraw = () => { if (!mRaf) mRaf = requestAnimationFrame(() => { mRaf = 0; mapPaint(); }); };
+  function mapPaint() {
+    const cv = $('#mapc'); if (!cv || !mp.R) return;
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (!st.map.view) st.map.view = { lon: -85.3, lat: 9.3, k: W / 8 };
+    mClamp(W, H);
+    const v = st.map.view, cx = cv.getContext('2d'), X = mXf(cv), R = mp.R, f = st.map.frame, time = mp.times[f], rb = R.box, s = R.g.step;
+    if (v.k < kFit(W, rb) * 1.15) basinLoad(); // zoomed out past Central America: bring in the whole Pacific
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#161c28'; cx.fillRect(0, 0, cv.width, cv.height); // same as BG below
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    const B = mp.B, bk = B ? lFrame(B, time) : -1;
+    if (B && bk >= 0) drawHeat(cx, cv, X, B, bk);
+    cx.setTransform(X.sx, 0, 0, X.sy, X.ex, X.ey);
+    const lw = px => px * dpr / X.sy, BG = '#161c28';
+    cx.fillStyle = BG; cx.fill(ATL);
+    if (mp.bLandP) { // Pacific rim, outside the detailed Central America box
+      cx.save(); cx.beginPath(); cx.rect(-400, -100, 400, 200); cx.rect(rb[0] - s / 2, -(rb[3] + s / 2), rb[2] - rb[0] + s, rb[3] - rb[1] + s); cx.clip('evenodd');
+      cx.fillStyle = '#2b303b'; cx.fill(mp.bLandP, 'evenodd'); cx.strokeStyle = 'rgba(205,214,230,.6)'; cx.lineWidth = lw(1); cx.stroke(mp.bLandP); cx.restore();
+    }
+    cx.setTransform(1, 0, 0, 1, 0, 0); drawHeat(cx, cv, X, R, f);
+    cx.setTransform(X.sx, 0, 0, X.sy, X.ex, X.ey);
+    cx.save(); cx.beginPath(); cx.rect(rb[0] - s / 2, -(rb[3] + s / 2), rb[2] - rb[0] + s, rb[3] - rb[1] + s); cx.clip();
+    cx.fillStyle = BG; cx.fill(ATL);
+    cx.fillStyle = '#2b303b'; cx.fill(mp.landP, 'evenodd');
+    cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(205,214,230,.75)'; cx.lineWidth = lw(1.1); cx.stroke(mp.landP);
+    cx.strokeStyle = 'rgba(205,214,230,.35)'; cx.lineWidth = lw(0.9); cx.setLineDash([lw(4), lw(3)]); cx.stroke(mp.bordP); cx.setLineDash([]); cx.restore();
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    // swell arrows (where it's heading), about 34 px apart
+    cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.fillStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 1.2 * dpr;
+    if (B && bk >= 0) arrows(cx, cv, X, B, bk, rb);
+    arrows(cx, cv, X, R, f);
+    const P = (lon, lat) => [lon * X.sx + X.ex, -lat * X.sy + X.ey], inV = ([x, y], m) => x > -m && y > -m && x < cv.width + m && y < cv.height + m;
+    const sel = st.map.sel;
+    if (sel && sel.type === 'pt') { const q = P(sel.lon, sel.lat); cx.strokeStyle = '#fff'; cx.lineWidth = 2 * dpr; cx.beginPath(); cx.arc(q[0], q[1], 9 * dpr, 0, 7); cx.stroke(); }
+    const RC = mRates();
+    if (v.k < 18) { // whole-ocean view: one marker for the Costa Rica breaks
+      const q = P(-84.62, 9.6); cx.beginPath(); cx.arc(q[0], q[1], 5 * dpr, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2 * dpr; cx.strokeStyle = 'rgba(8,20,48,.85)'; cx.stroke();
+      cx.font = `600 ${12 * dpr}px system-ui, sans-serif`; cx.textBaseline = 'middle'; cx.lineWidth = 3 * dpr; cx.strokeText('Costa Rica', q[0] + 9 * dpr, q[1]); cx.fillStyle = '#fff'; cx.fillText('Costa Rica', q[0] + 9 * dpr, q[1]);
+      return;
+    }
+    // break pins, coloured by their rating at this time; names once zoomed in (no overlaps)
+    cx.font = `600 ${12 * dpr}px system-ui, sans-serif`; cx.textBaseline = 'middle';
+    const lab = [];
+    for (const sp of [...SPOTS].sort((a, b) => (sel && sel.id === a.id) - (sel && sel.id === b.id))) {
+      const q = P(sp.lon, sp.lat); if (!inV(q, 40)) continue;
+      const h = mSpotAt(sp, f), on = sel && sel.type === 'spot' && sel.id === sp.id, fav = st.favs.includes(sp.id), rad = (on ? 8.5 : fav ? 7 : 5.5) * dpr;
+      cx.beginPath(); cx.arc(q[0], q[1], rad, 0, 7); cx.fillStyle = h ? RC[h.r] : 'rgba(255,255,255,.25)'; cx.fill();
+      cx.lineWidth = (on ? 3 : 2) * dpr; cx.strokeStyle = '#fff'; cx.stroke();
+      if (on || v.k > 150 || (fav && v.k > 55)) lab.push({ sp, q, rad, pri: on ? 0 : fav ? 1 : 2 });
+    }
+    const placed = [];
+    for (const { sp, q, rad } of lab.sort((a, b) => a.pri - b.pri)) {
+      const tx = q[0] + rad + 4 * dpr, w = cx.measureText(sp.n).width, r = [tx - 2 * dpr, q[1] - 8 * dpr, tx + w + 2 * dpr, q[1] + 8 * dpr];
+      if (placed.some(p => r[0] < p[2] && r[2] > p[0] && r[1] < p[3] && r[3] > p[1])) continue; placed.push(r);
+      cx.lineWidth = 3 * dpr; cx.strokeStyle = 'rgba(8,20,48,.85)'; cx.strokeText(sp.n, tx, q[1]); cx.fillStyle = '#fff'; cx.fillText(sp.n, tx, q[1]);
+    }
+  }
+  function mapTap(x, y) {
+    const cv = $('#mapc'), X = mXf(cv), dpr = X.dpr, px = x * dpr, py = y * dpr; let best = null, bd = (18 * dpr) ** 2;
+    if (st.map.view.k >= 18) for (const sp of SPOTS) { const dx = sp.lon * X.sx + X.ex - px, dy = -sp.lat * X.sy + X.ey - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = sp; } }
+    if (best) st.map.sel = { type: 'spot', id: best.id };
+    else {
+      const lon = (px - X.ex) / X.sx, lat = -(py - X.ey) / X.sy; st.map.sel = null;
+      for (const L of [mp.R, mp.B]) { if (!L) continue; const g = L.g, r = Math.round((lat - g.lat0) / g.step), c = Math.round((lon - g.lon0) / g.step);
+        const p = r >= 0 && c >= 0 && r < g.rows && c < g.cols ? L.sea[r * g.cols + c] : -1;
+        if (p >= 0) { st.map.sel = { type: 'pt', L: L === mp.R ? 'R' : 'B', p, lon: g.lon0 + c * g.step, lat: g.lat0 + r * g.step }; break; } }
+    }
+    const i = $('#mapinfo'); if (i) i.innerHTML = mapInfo(); mapDraw();
+  }
+  function mapInfo() {
+    const L = t(), M = L.map, sel = st.map.sel, f = st.map.frame;
+    if (sel && sel.type === 'spot') {
+      const sp = SPOTS.find(s => s.id === sel.id), h = mSpotAt(sp, f);
+      return `<div class="mi"><div><b>${esc(sp.n)}</b><div class="note">${h ? `${ht(h.s.lo, h.s.hi)} ${hu()} · ${esc(L.ws[h.ws] || '')}` : esc(M.nr)}</div></div>${h ? chip(h.r) : ''}</div><a class="btn" href="#spot-${sp.id}">${esc(M.open)} ›</a>`;
+    }
+    if (sel && sel.type === 'pt') {
+      const Ly = sel.L === 'B' ? mp.B : mp.R, k = Ly ? lFrame(Ly, mp.times[f]) : -1, v = k >= 0 ? mVal(Ly, k, sel.p) : null, lon = sel.lon < -180 ? sel.lon + 360 : sel.lon;
+      const ew = lon >= 0 ? 'E' : st.lang === 'es' ? 'O' : 'W';
+      return v ? `<div class="mi"><div><b>${esc(M.swell)}</b><div class="note">${Math.abs(sel.lat).toFixed(1)}°${sel.lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${ew}</div></div>
+        <div class="num mv">${mHt(v.h)} ${hu()}${v.per ? ` · ${v.per} s` : ''}${v.dir != null ? ` · ${arrow(v.dir)} ${compass(v.dir)}` : ''}</div></div>` : `<p class="note">${esc(M.tap)}</p>`;
+    }
+    return `<p class="note">${esc(M.tap)}</p>`;
+  }
+  function mWhen(f) {
+    const L = t(), x = mp.times[f], d = x.slice(0, 10), now = local(); let cur = 0; mp.times.forEach((y, k) => { if (y <= now) cur = k; });
+    return `${esc(dayName(d, true))} ${+d.slice(8)} · ${esc(t12(+x.slice(11, 13) * 60, true))}${f === cur ? ` <span class="mnow">${esc(L.map.now)}</span>` : ''}`;
+  }
+  function vMap() {
+    const L = t(), M = L.map;
+    if (!mp.R) return `<h2 class="sec">${esc(M.title)}</h2><div class="card"><p class="note">${esc(mp.err ? M.noData : L.loading)}</p></div>`;
+    const days = [...new Set(mp.times.map(x => x.slice(0, 10)))], u = new Date(mp.R.m.updated.replace('Z', ':00Z'));
+    const upd = isNaN(u) ? '' : `${new Intl.DateTimeFormat(st.lang, { timeZone: 'America/Costa_Rica', weekday: 'short' }).format(u)} ${t12(+new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Costa_Rica', hour: '2-digit', hourCycle: 'h23' }).format(u) * 60 + u.getUTCMinutes())}`;
+    const per = st.map.layer === 'p', ticks = per ? [6, 9, 12, 15, 18, 20] : st.units === 'm' ? [0, 1, 2, 3, 4] : [0, 3, 6, 9, 12, 15];
+    const tpos = v => Math.min(100, (per ? (v - 6) / 14 * 15 : st.units === 'm' ? v * FT : v) / 15 * 100).toFixed(1);
+    const grad = MPAL.map(([v, c]) => `rgb(${c.join(',')}) ${(v / 15 * 100).toFixed(0)}%`).join(',');
+    return `<h2 class="sec">${esc(M.title)}</h2>
+      <div class="mapwrap"><canvas id="mapc" role="img" aria-label="${esc(M.title)}"></canvas>
+        <div class="mlay" role="group" aria-label="${esc(M.show)}"><button id="mlay-h" aria-pressed="${!per}">${esc(M.size)}</button><button id="mlay-p" aria-pressed="${per}">${esc(M.period)}</button></div>
+        <div class="mzoom"><button id="mzin" aria-label="${esc(M.zin)}">+</button><button id="mzout" aria-label="${esc(M.zout)}">−</button></div>
+        <div class="mleg"><div class="mbar" style="background:linear-gradient(90deg,${grad})"></div><div class="mtk">${ticks.map(v => `<span style="left:${tpos(v)}%">${v}${v === ticks[ticks.length - 1] ? '+' : ''}</span>`).join('')}</div><div class="mu">${per ? `${esc(M.period)} · s` : `${esc(M.swell)} · ${hu()}`}</div></div></div>
+      <div class="mctl"><button id="mplay" class="btn" aria-label="${esc(st.map.play ? M.pause : M.play)}">${st.map.play ? '❚❚' : '▶'}</button>
+        <div class="mslide"><div class="mwhen" id="mwhen">${mWhen(st.map.frame)}</div>
+          <input type="range" id="mtime" min="0" max="${mp.times.length - 1}" step="1" value="${st.map.frame}" aria-label="${esc(M.time)}">
+          <div class="mdays">${days.map(d => `<span>${esc(dayName(d))}</span>`).join('')}</div></div></div>
+      <div class="card minfo" id="mapinfo">${mapInfo()}</div>
+      <p class="note">${esc(per ? M.noteP : M.note)}${upd ? ` ${esc(M.upd)} ${esc(upd)}.` : ''} ${esc(M.osm)}</p>`;
+  }
+  function mapFrame(f) {
+    st.map.frame = Math.max(0, Math.min(mp.times.length - 1, f));
+    const w = $('#mwhen'), r = $('#mtime'), i = $('#mapinfo');
+    if (w) w.innerHTML = mWhen(st.map.frame); if (r && +r.value !== st.map.frame) r.value = st.map.frame; if (i) i.innerHTML = mapInfo(); mapDraw();
+  }
+  let mTimer = 0;
+  function mapPlay(on) {
+    st.map.play = on; clearInterval(mTimer); mTimer = 0;
+    if (on) mTimer = setInterval(() => { if (!$('#mapc')) return mapPlay(false); mapFrame((st.map.frame + 1) % mp.times.length); }, 650);
+    const b = $('#mplay'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? t().map.pause : t().map.play); }
+  }
+  function mapZoom(fac, x, y) {
+    const cv = $('#mapc'); if (!cv || !st.map.view) return; const v = st.map.view, W = cv.clientWidth, H = cv.clientHeight;
+    if (x == null) { x = W / 2; y = H / 2; }
+    const wx = v.lon + (x - W / 2) / (v.k * MCS), wy = v.lat - (y - H / 2) / v.k;
+    v.k *= fac; mClamp(W, H); v.lon = wx - (x - W / 2) / (v.k * MCS); v.lat = wy + (y - H / 2) / v.k; mClamp(W, H); mapDraw();
+  }
+  function mapBind() {
+    const cv = $('#mapc'); if (!cv) return;
+    const P = new Map(); let moved = 0;
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.offsetX, e.offsetY]); if (P.size === 1) moved = 0; });
+    cv.addEventListener('pointermove', e => {
+      if (!P.has(e.pointerId) || !st.map.view) return;
+      const v = st.map.view;
+      if (P.size === 1) { const [x0, y0] = P.get(e.pointerId), dx = e.offsetX - x0, dy = e.offsetY - y0; moved += Math.abs(dx) + Math.abs(dy);
+        v.lon -= dx / (v.k * MCS); v.lat += dy / v.k; mClamp(cv.clientWidth, cv.clientHeight); mapDraw(); }
+      else if (P.size === 2) { const [a, b] = [...P.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        P.set(e.pointerId, [e.offsetX, e.offsetY]); const [c, d] = [...P.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
+        moved += 99; if (d0 > 0) mapZoom(d1 / d0, (c[0] + d[0]) / 2, (c[1] + d[1]) / 2); return; }
+      P.set(e.pointerId, [e.offsetX, e.offsetY]);
+    });
+    const up = e => { const tap = e.type === 'pointerup' && P.size === 1 && moved < 8; P.delete(e.pointerId); if (tap) mapTap(e.offsetX, e.offsetY); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); mapZoom(Math.exp(-e.deltaY / 400), e.offsetX, e.offsetY); }, { passive: false });
+    cv.addEventListener('dblclick', e => mapZoom(2, e.offsetX, e.offsetY));
+  }
+  function mapAfter() {
+    if (!mp.R) { if (!mp.busy && Date.now() - (mp.tried || 0) > 60e3) { mp.tried = Date.now(); mapLoad(false).then(() => { if (location.hash === '#map') render(); }); } return; }
+    mapBind(); mapPaint();
+    if (Date.now() - mp.at > 30 * 60e3 && !mp.busy && Date.now() - (mp.tried || 0) > 60e3) { mp.tried = Date.now(); mapLoad(true).then(() => { if (location.hash === '#map') render(); }); }
+  }
+  window.addEventListener('resize', () => { if ($('#mapc')) mapDraw(); });
+
   function render() {
     const L = t();
     document.documentElement.lang = st.lang;
@@ -962,8 +1218,10 @@ if (typeof window !== 'undefined') {
     const demo = $('#demo'); demo.style.display = st.demo ? 'block' : 'none'; demo.textContent = L.demo;
     const route = (location.hash || '#spots').slice(1);
     const tab = route.startsWith('spot') ? 'spots' : route;
-    ['spots', 'quiver', 'news'].forEach(k => { const a = $('#t-' + k); if (k === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    if (route === 'quiver') $('#view').innerHTML = vQuiver();
+    if (route !== 'map' && st.map.play) mapPlay(false);
+    ['spots', 'map', 'quiver', 'news'].forEach(k => { const a = $('#t-' + k); if (k === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (route === 'map') { $('#view').innerHTML = vMap(); mapAfter(); }
+    else if (route === 'quiver') $('#view').innerHTML = vQuiver();
     else if (route === 'news') $('#view').innerHTML = vNews();
     else if (!st.data) return;
     else $('#view').innerHTML = route.startsWith('spot-') ? vSpot(route.slice(5)) : vSpots();
@@ -975,6 +1233,9 @@ if (typeof window !== 'undefined') {
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u).then(done, () => { const i = $('#shurl'); i.focus(); i.select(); });
       else { const i = $('#shurl'); i.focus(); i.select(); try { document.execCommand('copy'); done(); } catch (_) {} } return; }
     if (b.id === 'shsend') { navigator.share({ title: document.title, url: TH.share }).catch(() => {}); return; }
+    if (b.id === 'mplay') { mapPlay(!st.map.play); return; }
+    if (b.id === 'mlay-h' || b.id === 'mlay-p') { st.map.layer = b.id.slice(-1); store.set('mlayer', st.map.layer); render(); return; }
+    if (b.id === 'mzin' || b.id === 'mzout') { mapZoom(b.id === 'mzin' ? 1.6 : 1 / 1.6); return; }
     if (b.id === 'l-en' || b.id === 'l-es') { st.lang = b.id.slice(2); store.set('lang', st.lang); render(); }
     else if (b.id === 'u-ft' || b.id === 'u-m') { st.units = b.id.slice(2); store.set('units', st.units); render(); }
     else if (b.id === 'star') { const id = location.hash.slice(6); st.favs = st.favs.includes(id) ? st.favs.filter(x => x !== id) : [...st.favs, id]; store.set('favs', st.favs); render(); }
@@ -1004,6 +1265,7 @@ if (typeof window !== 'undefined') {
   document.addEventListener('toggle', e => { const r = e.target.dataset?.reg; if (r == null) return;
     st.ropen = st.ropen.filter(x => x !== r).concat(e.target.open ? [r] : []); store.set('ropen', st.ropen); }, true);
   document.addEventListener('input', e => {
+    if (e.target.id === 'mtime') { if (st.map.play) mapPlay(false); mapFrame(+e.target.value); return; }
     if (TH.admin && e.target.closest('#promof')) { st.draft = st.draft || {}; st.draft[e.target.id] = e.target.value; } });
   window.addEventListener('hashchange', () => { st.tday = 0; st.dopen = null; render(); window.scrollTo(0, 0); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
