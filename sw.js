@@ -1,4 +1,4 @@
-const V = 'sotw-21d027b546';
+const V = 'sotw-34280562d0';
 const SHELL = ['./', 'index.html', 'app.js', 'theme.js', 'theme.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'share-qr.svg', 'fonts/amatic-sc-700.woff2', 'fonts/josefin-slab-400.woff2', 'fonts/josefin-slab-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
