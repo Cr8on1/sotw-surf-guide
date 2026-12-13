@@ -7,6 +7,7 @@ const VSG = (() => {
   // tide = preferred tide band, 0 = low, 1 = high; min/max = face height range it works in (ft);
   // k = calibration (tune against what you actually see); pow = powerful/hollow wave.
   // lvl = lowest level that should surf here at all (0 beginner, 1 intermediate, 2 advanced).
+  // per = the break's best swell period range in s (optional; default favours long period); epic = smallest face (ft) that can rate Epic (optional).
   // Coordinates are approximate; the forecast grid is 5–25 km, so small errors don't matter.
   const SPOTS = [
     { id:'witch', lvl:1, n:"Witch's Rock", r:'n', lat:10.7934, lon:-85.6765, swell:270, win:85, off:45, tide:[.4,1], min:3, max:10, k:1, pow:1, type:'beach',
@@ -46,17 +47,17 @@ const VSG = (() => {
     { id:'herradura', lvl:2, n:'Herradura · La Isla', aka:'Herradura, The Island', r:'c', lat:9.6351, lon:-84.6616, swell:225, win:60, off:60, tide:[0,.5], min:5, max:12, k:.9, pow:1, type:'reef',
       en:'Left over rocky reef with sand near the island; needs 5–6 ft of W–SW swell to start working. Low to mid tide. Access by boat or a hard 40-minute walk.',
       es:'Izquierda sobre arrecife rocoso con arena cerca de la isla; necesita 5–6 pies de swell del O–SO para empezar. Marea baja a media. Acceso en bote o caminando 40 minutos duros.' },
-    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], min:2, max:7, k:.85, pow:0, type:'beach',
+    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], per:[9,12], epic:3, min:2, max:7, k:.85, pow:0, type:'beach',
       en:'Sheltered bay, so it runs smaller than Hermosa on south swells. The north end breaks bigger; the south end is mellower.',
       es:'Bahía protegida: con swell del sur rompe más pequeño que Hermosa. El lado norte rompe más grande; el sur es más tranquilo.',
       cams:[['Tortuga Surf Camp (LocalView)','https://localview.live/en/merchant/tortuga-surf-camp'],['Club del Mar (LocalView)','https://localview.live/en/merchant/club-del-mar-resort-condos']] },
     { id:'rocaloca', lvl:2, n:'Roca Loca', aka:'Perro Fino', r:'c', lat:9.5895, lon:-84.6253, swell:225, win:90, off:45, tide:[.45,1], min:5, max:12, k:1, pow:1, type:'reef',
       en:'Powerful right over rock on the headland just south of Jacó; needs a decent swell (5–6 ft) and mid to high tide. Hidden rocks. Perro Fino, next to it, is a low-tide reef.',
       es:'Derecha potente sobre roca en la punta al sur de Jacó; necesita buen swell (5–6 pies) y marea media a alta. Rocas escondidas. Perro Fino, al lado, es un arrecife de marea baja.' },
-    { id:'hermosa', lvl:1, n:'Playa Hermosa', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.45,.95], min:3, max:12, k:1, pow:1, type:'beach',
+    { id:'hermosa', lvl:1, n:'Playa Hermosa', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.45,.95], per:[9,12], min:3, max:12, k:1, pow:1, type:'beach',
       en:'Powerful, hollow beach break. Wind often chops it up around midday, so go early.', es:'Beach break potente y tubero. El viento suele picarlo cerca del mediodía: mejor temprano.',
       cams:[['Surf Inn Hermosa','https://crsurfcam.com/'],['Backyard Hotel','https://www.backyardhotel.com/surfcam/']] },
-    { id:'hermosasur', lvl:1, n:'Hermosa South · The Tree', aka:'The Tree, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.45,.95], min:3, max:12, k:1, pow:1, type:'beach',
+    { id:'hermosasur', lvl:1, n:'Hermosa South · The Tree', aka:'The Tree, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.45,.95], per:[9,12], min:3, max:12, k:1, pow:1, type:'beach',
       en:'The southern stretch of Hermosa: fast, hollow and consistent, with strong rips. Spread out; miles of peaks break the same.',
       es:'El tramo sur de Hermosa: rápido, tubero y consistente, con corrientes fuertes. Hay kilómetros de picos parecidos para repartirse.' },
     { id:'tusubres', lvl:1, n:'Boca Tusubres', r:'c', lat:9.5347, lon:-84.5551, swell:200, win:100, off:30, tide:[.3,.9], min:3, max:8, k:.95, pow:0, type:'river',
@@ -230,7 +231,11 @@ const VSG = (() => {
     // Fair at the bottom to Good-plus by halfway (pos = 0.5). Clean conditions add on top.
     const pos = (f - spot.min) / (spot.max - spot.min);
     let r = f < spot.min * 0.6 ? 1 : f < spot.min ? 1.6 : f <= spot.max ? 2 + 1.5 * clamp(pos / 0.5, 0, 1) : 2;
-    if (period >= 13) r += 0.6; else if (period < 9) r -= 0.6;
+    // Period. Default: longer period rates higher. Breaks with their own best period (per: [lo, hi]) are rated
+    // by it instead: Jacó and Hermosa open up most often at 12 s and under and tend to close out on long period,
+    // so inside the range adds, 1 s over is neutral, longer costs a little (it can still hold on its day).
+    if (spot.per) r += period < spot.per[0] ? -0.6 : period <= spot.per[1] ? 0.6 : period <= spot.per[1] + 1 ? 0 : -0.4;
+    else if (period >= 13) r += 0.6; else if (period < 9) r -= 0.6;
     const wp = { glassy: 1, off: 0.8, xoff: 0.3, cross: -0.6, xon: -1.2, on: -1.8 }[ws] ?? 0;
     r += wp < 0 && wspd < 8 ? wp / 2 : wp;
     // Tide: a small bonus inside the break's best band; outside it, a penalty that grows with distance
@@ -239,7 +244,7 @@ const VSG = (() => {
     if (tide) { const d = Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0); r += d === 0 ? 0.3 : -(0.5 + clamp(d / 0.35, 0, 1)); }
     let out = r < 2 ? 1 : r < 3.5 ? 2 : r < 4.5 ? 3 : 4; // 1 Poor, 2 Fair, 3 Good, 4 Epic (0 = Flat, above)
     if (f < spot.min) out = Math.min(out, 2); // under the break's working size: never better than Fair
-    if (pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break, not just clean conditions
+    if (spot.epic ? f < spot.epic : pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break (spot.epic ft where set)
     return full ? [out, r] : out;
   }
 
