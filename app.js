@@ -8,7 +8,7 @@ const VSG = (() => {
   // k = calibration (tune against what you actually see); pow = powerful/hollow wave.
   // lvl = lowest level that should surf here at all (0 beginner, 1 intermediate, 2 advanced).
   // per = [lo, best, max] swell period profile in s (optional; default favours long period): lo–best is best, up to max can work, over max closes out.
-  // epic = smallest face (ft) that can rate Epic (optional).
+  // epic = smallest face (ft) that can rate Epic (optional). tideOnly = rates Poor whenever the tide is outside its band (optional).
   // Coordinates are approximate; the forecast grid is 5–25 km, so small errors don't matter.
   const SPOTS = [
     { id:'witch', lvl:1, n:"Witch's Rock", r:'n', lat:10.7934, lon:-85.6765, swell:270, win:85, off:45, tide:[.4,1], min:3, max:10, k:1, pow:1, type:'beach',
@@ -48,7 +48,7 @@ const VSG = (() => {
     { id:'herradura', lvl:2, n:'Herradura · La Isla', aka:'Herradura, The Island', r:'c', lat:9.6351, lon:-84.6616, swell:225, win:60, off:60, tide:[0,.5], min:5, max:12, k:.9, pow:1, type:'reef',
       en:'Left over rocky reef with sand near the island; needs 5–6 ft of W–SW swell to start working. Low to mid tide. Access by boat or a hard 40-minute walk.',
       es:'Izquierda sobre arrecife rocoso con arena cerca de la isla; necesita 5–6 pies de swell del O–SO para empezar. Marea baja a media. Acceso en bote o caminando 40 minutos duros.' },
-    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], per:[9,12,16], epic:3, min:2, max:7, k:.85, pow:0, type:'beach',
+    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], tideOnly:1, per:[9,12,16], epic:3, min:2, max:7, k:.85, pow:0, type:'beach',
       en:'Sheltered bay, so it runs smaller than Hermosa on south swells. The north end breaks bigger; the south end is mellower.',
       es:'Bahía protegida: con swell del sur rompe más pequeño que Hermosa. El lado norte rompe más grande; el sur es más tranquilo.',
       cams:[['Tortuga Surf Camp (LocalView)','https://localview.live/en/merchant/tortuga-surf-camp'],['Club del Mar (LocalView)','https://localview.live/en/merchant/club-del-mar-resort-condos']] },
@@ -242,10 +242,15 @@ const VSG = (() => {
     // Tide: a small bonus inside the break's best band; outside it, a penalty that grows with distance
     // (-0.5 just outside, up to -1.5 when the tide is far from the band, e.g. dead low at a high-tide break).
     // Off-tide hours rate low on purpose: Creighton judges Jacó by the tide first.
-    if (tide) { const d = Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0); r += d === 0 ? 0.3 : -(0.5 + clamp(d / 0.35, 0, 1)); }
+    const td = tide ? Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0) : 0;
+    if (tide) r += td === 0 ? 0.3 : -(0.5 + clamp(td / 0.35, 0, 1));
     let out = r < 2 ? 1 : r < 3.5 ? 2 : r < 4.5 ? 3 : 4; // 1 Poor, 2 Fair, 3 Good, 4 Epic (0 = Flat, above)
     if (f < spot.min) out = Math.min(out, 2); // under the break's working size: never better than Fair
     if (spot.epic ? f < spot.epic : pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break (spot.epic ft where set)
+    // Tide first (Creighton): off the break's tide it can't rate well, whatever the wind or swell.
+    // Near the band (tide on its way in or out) at most Fair; well away from it, Poor.
+    // tideOnly breaks (Jacó): outside the best-tide band it's Poor, full stop.
+    if (tide && td > 0) out = Math.min(out, spot.tideOnly || td > 0.25 ? 1 : 2);
     return full ? [out, r] : out;
   }
 
