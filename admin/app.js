@@ -421,9 +421,15 @@ if (typeof window !== 'undefined') {
   const TH = window.THEME || {}, C = Object.assign({ accent: '#e6237a', tide: '#1f4fd1', now: '#e6237a' }, TH.colors || {});
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // localStorage is about 5 MB, shared by every app on this site (both brands and their owner apps). Saved forecasts used to
+  // live there at over 1 MB each, old versions piled up, and once it was full, new boards, favourites and settings silently
+  // failed to save. Forecasts now go to Cache Storage (below); this clears any left in localStorage, from any app on the site.
+  const lsTidy = () => { try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^[^.]+\.cache(-v\d+)?$/.test(k) || k.startsWith('sotwtest.')) localStorage.removeItem(k); } } catch {} };
+  lsTidy();
   const store = {
     get(k, d) { try { const v = localStorage.getItem((TH.id || 'surf') + '.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem((TH.id || 'surf') + '.' + k, JSON.stringify(v)); } catch {} },
+    // if the browser's storage is full, clear out old saved forecasts and try once more, so boards, favourites and settings always save
+    set(k, v) { const key = (TH.id || 'surf') + '.' + k, val = JSON.stringify(v); try { localStorage.setItem(key, val); } catch { lsTidy(); try { localStorage.setItem(key, val); } catch {} } },
   };
   const st = {
     lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
@@ -534,14 +540,16 @@ if (typeof window !== 'undefined') {
   // Saved forecast data is tied to how it was fetched and processed. Bump DATA_VERSION whenever that changes
   // (models, blend, sizing) so phones drop the old saved forecast and fetch fresh data at once.
   const DATA_VERSION = 3, DATA_KEY = 'cache-v' + DATA_VERSION;
-  try { localStorage.removeItem((TH.id || 'surf') + '.cache'); } catch {} // the old, unversioned saved forecast
+  const FC = 'forecast-' + (TH.id || 'surf'); // Cache Storage has room to spare and isn't shared with the small settings store
+  const fcGet = async () => { try { const r = await (await caches.open(FC)).match(DATA_KEY); return r ? await r.json() : null; } catch { return null; } };
+  const fcSet = async v => { try { await (await caches.open(FC)).put(DATA_KEY, new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })); } catch {} };
   async function load(force) {
-    const c = store.get(DATA_KEY, null);
+    const c = await fcGet();
     if (!force && c && Date.now() - c.at < 45 * 60e3) { st.data = process(c.raw); st.stamp = c.at; render(); return; }
     if (!st.data) { $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
     try {
       const raw = await fetchLive();
-      store.set(DATA_KEY, { at: Date.now(), raw });
+      fcSet({ at: Date.now(), raw });
       st.data = process(raw); st.stamp = Date.now(); st.demo = false; st.offline = false;
     } catch (e) {
       if (c) { st.data = process(c.raw); st.stamp = c.at; st.offline = true; }
