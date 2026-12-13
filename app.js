@@ -421,7 +421,7 @@ if (typeof window !== 'undefined') {
   // Costa Rica time, whatever the phone's own time zone (the forecast hours are Costa Rica time too).
   const crNow = () => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); return p; };
   const local = () => { const p = crNow(); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
-  const clock = () => { const p = crNow(); return `${p.hour}:${p.minute}`; };
+  const clock = () => new Intl.DateTimeFormat(st.lang === 'es' ? 'es-CR' : 'en-US', { timeZone: 'America/Costa_Rica', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()); // 7:38 AM
 
   const boardSVG = (type, col) => {
     const s = { soft: [92, 15, 'r'], long: [96, 12, 'r'], mid: [82, 12.5, 'r'], fish: [62, 14, 'f'], short: [72, 10.5, 'p'], step: [82, 10, 'p'], gun: [94, 9.5, 'p'] }[type] || [72, 11, 'p'];
