@@ -56,12 +56,13 @@ const VSG = (() => {
     { id:'rocaloca', lvl:2, n:'Roca Loca', aka:'Perro Fino', r:'c', lat:9.5895, lon:-84.6253, swell:225, win:90, off:45, tide:[.45,1], min:5, max:12, k:1, pow:1, type:'reef',
       en:'Powerful right over rock on the headland just south of Jacó; needs a decent swell (5–6 ft) and mid to high tide. Hidden rocks. Perro Fino, next to it, is a low-tide reef.',
       es:'Derecha potente sobre roca en la punta al sur de Jacó; necesita buen swell (5–6 pies) y marea media a alta. Rocas escondidas. Perro Fino, al lado, es un arrecife de marea baja.' },
-    { id:'hermosa', lvl:1, n:'Playa Hermosa', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.3,.75], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
-      en:'Powerful, hollow beach break. Wind often chops it up around midday, so go early.', es:'Beach break potente y tubero. El viento suele picarlo cerca del mediodía: mejor temprano.',
+    { id:'hermosa', lvl:1, n:'Hermosa North', aka:'Playa Hermosa north end, Terrazas, Backyard', r:'c', lat:9.5752, lon:-84.6066, swell:215, win:105, off:60, tide:[.3,.75], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
+      en:'The north end of Playa Hermosa: Terrazas and Backyard. Fast, hollow peaks; best around mid tide, and lower tides work on smaller swells. Wind often chops it up around midday, so go early.',
+      es:'El extremo norte de Playa Hermosa: Terrazas y Backyard. Picos rápidos y tuberos; mejor con marea media, y con swell pequeño también funciona en marea más baja. El viento suele picarlo cerca del mediodía: mejor temprano.',
       cams:[['Surf Inn Hermosa','https://crsurfcam.com/'],['Backyard Hotel','https://www.backyardhotel.com/surfcam/']] },
-    { id:'hermosasur', lvl:1, n:'Hermosa South · The Tree', aka:'The Tree, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.4,1], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
-      en:'The southern stretch of Hermosa: fast, hollow and consistent, with strong rips. Spread out; miles of peaks break the same.',
-      es:'El tramo sur de Hermosa: rápido, tubero y consistente, con corrientes fuertes. Hay kilómetros de picos parecidos para repartirse.' },
+    { id:'hermosasur', lvl:1, n:'Hermosa South', aka:'The Tree, Almendro, Corners, La Curva, Gullies, Turtle Farm', r:'c', lat:9.5657, lon:-84.5920, swell:215, win:105, off:60, tide:[.4,1], low:[4,12,5,14], per:[9,12,16], min:3, max:12, k:1, pow:1, type:'beach',
+      en:'Playa Hermosa from The Tree (Almendro) south past Corners and La Curva: bigger, stronger peaks than the north end, better from mid to high tide. Strong rips; spread out, miles of peaks break the same.',
+      es:'Playa Hermosa desde El Almendro (The Tree) hacia el sur, pasando Corners y La Curva: picos más grandes y fuertes que en el norte, mejor de marea media a alta. Corrientes fuertes; hay kilómetros de picos parecidos para repartirse.' },
     { id:'tusubres', lvl:1, n:'Boca Tusubres', r:'c', lat:9.5347, lon:-84.5551, swell:200, win:100, off:30, tide:[.3,.9], min:3, max:8, k:.95, pow:0, type:'river',
       en:'Rivermouth sandbars between Hermosa and Esterillos; they shift with the river, so check it. Murky after rain.',
       es:'Bancos de arena de boca de río entre Hermosa y Esterillos; cambian con el río, así que revisalo. Agua turbia después de lluvia.' },
@@ -415,7 +416,7 @@ if (typeof window !== 'undefined') {
   };
   const st = {
     lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
-    units: store.get('units', 'ft'), favs: store.get('favs', ['jaco', 'hermosa']), level: store.get('level', 2), quiver: store.get('quiver', []),
+    units: store.get('units', 'ft'), favs: store.get('favs', ['jaco', 'hermosa', 'hermosasur']), level: store.get('level', 2), quiver: store.get('quiver', []),
     ropen: store.get('ropen', []), tday: 0, data: null, demo: false, stamp: null, offline: false, promo: null, err: null, msg: null, busy: false, rmArm: false,
   };
   const t = () => T[st.lang];
