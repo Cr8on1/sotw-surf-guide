@@ -136,7 +136,11 @@ const VSG = (() => {
       demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
-      tipIos:'On iPhone: tap the Share button (the square with the arrow), then “Add to Home Screen”. Don’t see it? Open this link in Safari first.',
+      tipIos:'Put it on your Home Screen and it opens like a normal app. No App Store, nothing to pay.',
+      iosSteps:['Tap the ⋯ button next to the address bar at the bottom. (Older iPhones: skip to step 2.)', 'Tap Share, the square with the arrow.', 'Scroll down and tap “Add to Home Screen”.', 'Leave “Open as Web App” on and tap Add.'],
+      iosMore:'Opened this inside another app, like Instagram? Open the link in Safari first. In Chrome on iPhone: tap Share in the address bar, then “Add to Home Screen”.',
+      andSteps:['Open this link in Chrome.', 'Tap the ⋮ menu at the top right.', 'Tap “Install app” or “Add to Home screen”.'],
+      instHelp:'Install the app on your phone',
       tipAnd:'On Android: open Chrome’s ⋮ menu and tap “Install app” or “Add to Home screen”. Opened it from WhatsApp and can’t install? Open the link in Chrome first.',
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
       noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
@@ -170,7 +174,11 @@ const VSG = (() => {
       demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
       tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
-      tipIos:'En iPhone: tocá el botón Compartir (el cuadrado con la flecha) y después “Agregar a pantalla de inicio”. ¿No aparece? Abrí este enlace en Safari primero.',
+      tipIos:'Ponela en tu pantalla de inicio y se abre como cualquier app. Sin App Store y sin pagar nada.',
+      iosSteps:['Tocá el botón ⋯ al lado de la barra de direcciones, abajo. (iPhone más viejos: pasá al paso 2.)', 'Tocá Compartir, el cuadrado con la flecha.', 'Bajá y tocá “Agregar a pantalla de inicio”.', 'Dejá el interruptor de app web activado y tocá Agregar.'],
+      iosMore:'¿La abriste dentro de otra app, como Instagram? Abrí el enlace en Safari primero. En Chrome para iPhone: tocá Compartir en la barra de direcciones y después “Agregar a pantalla de inicio”.',
+      andSteps:['Abrí este enlace en Chrome.', 'Tocá el menú ⋮ arriba a la derecha.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.'],
+      instHelp:'Instalá la app en tu teléfono',
       tipAnd:'En Android: abrí el menú ⋮ de Chrome y tocá “Instalar app” o “Agregar a la pantalla principal”. ¿Lo abriste desde WhatsApp y no se puede instalar? Abrí el enlace en Chrome primero.',
       attr:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro; la marea es modelada, no de una tabla de mareas. Siempre revisá el mar vos mismo.',
       noTide:'No hay datos de marea para esta playa.', sunrise:'Amanecer', sunset:'Atardecer', fav:'Agregar a tus playas', unfav:'Quitar de tus playas', now:'Ahora', today:'Hoy', yesterday:'Ayer' },
@@ -768,7 +776,25 @@ if (typeof window !== 'undefined') {
     const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
     return `<div class="card tip"><div class="tiph"><b>${esc(L.tipT)}</b><button class="tipx" id="tipx" aria-label="${esc(L.tipX)}">×</button></div>
       <p>${esc(ios ? L.tipIos : L.tipAnd)}</p>
+      ${ios ? (st.ihow ? iosSteps() : `<button class="btn pri" id="ihow">${esc(L.install)}</button>`) : ''}
       ${!ios && installEvt ? `<button class="btn pri" id="inst">${esc(L.install)}</button>` : ''}${wv ? `<a class="btn" href="${esc(chrome)}">${esc(L.tipGo)}</a>` : ''}</div>`;
+  }
+  // iPhone steps with small drawings of the buttons to look for (Safari can't show an install button for a site).
+  const ICO = {
+    dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="16.5" cy="12" r="1.5" fill="currentColor"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H6v12h12V9h-2M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    add: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    on: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="6" width="21" height="12" rx="6" fill="#34c759"/><circle cx="16.5" cy="12" r="4.6" fill="#fff"/></svg>'
+  };
+  function iosSteps() {
+    const L = t(), ic = [ICO.dots, ICO.share, ICO.add, ICO.on];
+    return `<ol class="isteps">${L.iosSteps.map((x, i) => `<li><span class="ii">${ic[i]}</span><span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.iosMore)}</p>`;
+  }
+  // Always-there install help at the end of the News tab, for anyone who hid the tip.
+  function installHelp() {
+    if (installed() || !(isIOS() || isAndroid())) return '';
+    const L = t();
+    return `<details class="card ihelp"><summary>${esc(L.instHelp)}</summary>${isIOS() ? iosSteps() : `<ol class="isteps">${L.andSteps.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>${installEvt ? `<button class="btn pri" id="inst">${esc(L.install)}</button>` : ''}`}</details>`;
   }
   function vSpots() {
     const L = t(), D = st.data;
@@ -918,7 +944,7 @@ if (typeof window !== 'undefined') {
     const c = ctaFor();
     let o = c ? ctaCard(c) : '';
     if (TH.admin) return vAdmin(); // owner sees the form first; the order card is for customers
-    return o + `<h2 class="sec" style="margin-top:4px">${esc(L.news)}</h2>${st.promo ? promoCard(st.promo) : `<p class="empty">${esc(L.newsEmpty)}</p>`}` + shareCard();
+    return o + `<h2 class="sec" style="margin-top:4px">${esc(L.news)}</h2>${st.promo ? promoCard(st.promo) : `<p class="empty">${esc(L.newsEmpty)}</p>`}` + shareCard() + installHelp();
   }
   // Share block at the very end of the Promo tab: QR to scan off the screen, plus the link to copy or send.
   function shareCard() {
@@ -1273,6 +1299,7 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (b.id === 'tipx') { store.set('tipOff', true); render(); }
+    else if (b.id === 'ihow') { st.ihow = true; render(); }
     else if (b.id === 'prm' && TH.admin) { if (!st.rmArm) { st.rmArm = true; render(); } else publish({}, t().adm.removed); }
     else if (b.id === 'chkey' && TH.admin) { store.set('adminKey', ''); st.msg = null; render(); }
   });
