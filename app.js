@@ -233,9 +233,9 @@ const VSG = (() => {
     if (period >= 13) r += 0.6; else if (period < 9) r -= 0.6;
     const wp = { glassy: 1, off: 0.8, xoff: 0.3, cross: -0.6, xon: -1.2, on: -1.8 }[ws] ?? 0;
     r += wp < 0 && wspd < 8 ? wp / 2 : wp;
-    // Tide: a small bonus inside the break's best band; outside it, a penalty that grows with distance
-    // (-0.5 just outside, up to -1.5 when the tide is far from the band, e.g. dead low at a high-tide break).
-    if (tide) { const d = Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0); r += d === 0 ? 0.3 : -(0.5 + clamp(d / 0.35, 0, 1)); }
+    // Tide: the best-tide band decides WHEN to go (the sessions); for the rating it's only a nudge, so wind and
+    // size carry it. +0.3 inside the band; outside, -0.3 growing to at most -0.8 far from it (e.g. dead low).
+    if (tide) { const d = Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0); r += d === 0 ? 0.3 : -(0.3 + 0.5 * clamp((d - 0.3) / 0.35, 0, 1)); }
     let out = r < 2 ? 1 : r < 3.5 ? 2 : r < 4.5 ? 3 : 4; // 1 Poor, 2 Fair, 3 Good, 4 Epic (0 = Flat, above)
     if (f < spot.min) out = Math.min(out, 2); // under the break's working size: never better than Fair
     if (pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break, not just clean conditions
