@@ -221,9 +221,11 @@ const VSG = (() => {
     return { pos: hi > lo ? clamp((sea[i] - lo) / (hi - lo), 0, 1) : 0.5, rising: n.hi };
   }
 
-  function rating(spot, s, ws, wspd, tide, period) {
+  // Returns the rating class (0 Flat … 4 Epic). With full = true, returns [class, score]: the score is the
+  // unrounded total, used to pick the best hour and session when several hours share a class.
+  function rating(spot, s, ws, wspd, tide, period, full) {
     const f = s.mid * FT;
-    if (f < 1) return 0;
+    if (f < 1) return full ? [0, -1] : 0;
     // Size sets the base: below the break's range is at most Fair; inside it, the rating climbs from
     // Fair at the bottom to Good-plus by halfway (pos = 0.5). Clean conditions add on top.
     const pos = (f - spot.min) / (spot.max - spot.min);
@@ -231,11 +233,13 @@ const VSG = (() => {
     if (period >= 13) r += 0.6; else if (period < 9) r -= 0.6;
     const wp = { glassy: 1, off: 0.8, xoff: 0.3, cross: -0.6, xon: -1.2, on: -1.8 }[ws] ?? 0;
     r += wp < 0 && wspd < 8 ? wp / 2 : wp;
-    if (tide) r += tide.pos >= spot.tide[0] - 0.05 && tide.pos <= spot.tide[1] + 0.05 ? 0.3 : -0.5;
+    // Tide: a small bonus inside the break's best band; outside it, a penalty that grows with distance
+    // (-0.5 just outside, up to -1.5 when the tide is far from the band, e.g. dead low at a high-tide break).
+    if (tide) { const d = Math.max(spot.tide[0] - 0.05 - tide.pos, tide.pos - spot.tide[1] - 0.05, 0); r += d === 0 ? 0.3 : -(0.5 + clamp(d / 0.35, 0, 1)); }
     let out = r < 2 ? 1 : r < 3.5 ? 2 : r < 4.5 ? 3 : 4; // 1 Poor, 2 Fair, 3 Good, 4 Epic (0 = Flat, above)
     if (f < spot.min) out = Math.min(out, 2); // under the break's working size: never better than Fair
     if (pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break, not just clean conditions
-    return out;
+    return full ? [out, r] : out;
   }
 
   // Board suggestion: ideal type for the size, the wave and the surfer, then the closest board they own.
@@ -338,7 +342,7 @@ const VSG = (() => {
       const tide = tideAt(ex, sea, i);
       const per = s.lead ? s.lead.t : (comps[0].t || 0);
       return { t, d: t.slice(0, 10), hr: +t.slice(11, 13), s, comps, wspd, wdir, gust, ws, tide, per, sea: sea[i], sst: H.sea_surface_temperature?.[i], air, pow: power(comps),
-        r: rating(spot, s, ws, wspd ?? 0, tide, per) };
+        ...(([r, sc]) => ({ r, sc }))(rating(spot, s, ws, wspd ?? 0, tide, per, true)) };
     });
     return { hours, ex, sun: w && w.daily ? w.daily : null };
   }
@@ -565,15 +569,16 @@ if (typeof window !== 'undefined') {
   const uvTxt = (d, day) => { const k = d.sun?.uv_index_max ? d.sun.time.indexOf(day) : -1; let u = k >= 0 ? d.sun.uv_index_max[k] : null;
     if (u == null) return ''; u = Math.round(u); const L = t(), b = u < 3 ? 0 : u < 6 ? 1 : u < 8 ? 2 : u < 11 ? 3 : 4; return `UV ${Math.round(u)} ${L.uvLvl[b]}${b >= 2 ? ', ' + L.uvTip : ''}`; };
   // 7-day list. Each day is a button; tapping it opens that day's full readout (at its best daylight hour) under the row.
-  // Best session of a day: the 3 consecutive daylight hours whose weakest hour rates highest (bigger surf breaks ties).
+  // Best session of a day: the 3 consecutive daylight hours whose weakest hour rates highest; ties go to the
+  // session with the better overall score (tide and wind lined up), then to bigger surf.
   function bestWindow(hs) {
     const n = Math.min(3, hs.length); let win = null;
     for (let i = 0; i + n <= hs.length; i++) {
       const w = hs.slice(i, i + n); if (w[n - 1].hr - w[0].hr !== n - 1) continue;
-      const r = Math.min(...w.map(x => x.r)), size = Math.max(...w.map(x => x.s.hi));
-      if (!win || r > win.r || (r === win.r && size > win.size)) win = { r, size, w };
+      const r = Math.min(...w.map(x => x.r)), sc = w.reduce((a, x) => a + (x.sc ?? x.r), 0) / n, size = Math.max(...w.map(x => x.s.hi));
+      if (!win || r > win.r || (r === win.r && (sc > win.sc + 1e-9 || (Math.abs(sc - win.sc) < 1e-9 && size > win.size)))) win = { r, sc, size, w };
     }
-    if (!win) { const b = hs.reduce((a, x) => x.r > a.r ? x : a); win = { r: b.r, size: b.s.hi, w: [b] }; }
+    if (!win) { const b = hs.reduce((a, x) => x.r > a.r || (x.r === a.r && (x.sc ?? 0) > (a.sc ?? 0)) ? x : a); win = { r: b.r, sc: b.sc, size: b.s.hi, w: [b] }; }
     return win;
   }
   // "6–9am", "11am–2pm" (Spanish: "6–9 a. m.").
@@ -590,7 +595,7 @@ if (typeof window !== 'undefined') {
       // The day's color is its best 3-hour session, rated by the weakest hour in it, so a day only shows Good
       // when conditions hold for a real session (not one glassy hour at dawn). Size and the tap-open readout
       // come from the best hour inside that session.
-      const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs), best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && b.s.hi > a.s.hi) ? b : a);
+      const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs), best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && (b.sc ?? 0) > (a.sc ?? 0)) ? b : a); // best hour: best tide and wind within the session
       const lo = best.s.lo, hi = best.s.hi, open = st.dopen === dd;
       return `<button type="button" class="d${open ? ' open' : ''}" data-day="${esc(dd)}" aria-expanded="${open}"><span class="dl${dd < h.d ? ' past' : ''}">${esc(dd === h.d ? L.today : dd < h.d ? L.yesterday : dayName(dd))}<small>${esc(dShort(dd))}</small></span><div><div class="track"><div class="fill r${win.r}" style="width:${Math.max(6, hi / maxHi * 100).toFixed(0)}%"></div></div></div>
         <span class="num" style="text-align:end">${ht(lo, hi)} ${hu()} <i class="chev">${open ? '▴' : '▾'}</i></span><span></span><small class="note"><b>${esc(L.rate[win.r])} ${esc(hourSpan(win.w[0].hr, win.w[win.w.length - 1].hr + 1))}</b>${best.s.lead ? ` · ${esc(L.swell)} ${Math.round(best.s.lead.t)}s ${compass(best.s.lead.d)}` : ''}</small></button>${open ? dayPanel(spot, d, dd, best, hs) : ''}`;
