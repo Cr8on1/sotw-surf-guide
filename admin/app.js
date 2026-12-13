@@ -404,7 +404,14 @@ if (typeof window !== 'undefined') {
   const spd = k => k == null ? '–' : st.units === 'm' ? `${Math.round(k * 1.852)} km/h` : `${Math.round(k)} kn`;
   const tmp = c => c == null ? '–' : st.units === 'm' ? `${c.toFixed(1)}°C` : `${Math.round(c * 9 / 5 + 32)}°F`;
   const sw = (h) => st.units === 'm' ? `${h.toFixed(1)} m` : `${(h * FT).toFixed(1)} ft`;
-  const hm = s => s ? s.slice(11, 16) : '–';
+  // Every time people see is 12-hour: "7:38 AM", or "7am" for whole-hour labels (Spanish "7:38 a. m.", "7 a. m.").
+  const t12 = (mins, short) => {
+    mins = ((Math.round(mins) % 1440) + 1440) % 1440;
+    const h = Math.floor(mins / 60), m = mins % 60, es = st.lang === 'es', x = (h % 12) || 12;
+    const ap = h < 12 ? (es ? 'a. m.' : 'AM') : (es ? 'p. m.' : 'PM');
+    return short && m === 0 ? (es ? `${x} ${ap}` : `${x}${ap.toLowerCase()}`) : `${x}:${String(m).padStart(2, '0')} ${ap}`;
+  };
+  const hm = s => s ? t12(+s.slice(11, 13) * 60 + +s.slice(14, 16)) : '–';
   // Board lengths offered per type, in inches: [shortest, longest, usual]. One-inch steps.
   const LENS = { soft: [60, 120, 96], long: [102, 144, 108], mid: [80, 102, 90], fish: [58, 78, 68], short: [60, 82, 72], step: [72, 90, 78], gun: [82, 132, 90] };
   const ftIn = n => `${Math.floor(n / 12)}'${n % 12}"`;
@@ -531,7 +538,7 @@ if (typeof window !== 'undefined') {
       ${b.warn ? `<div class="warn">${esc(L.warn[b.warn])}</div>` : ''}</div>`;
   }
 
-  const exTime = (d, e) => { const f = Math.floor(e.i), h = d.hours[f]; if (!h) return hm(e.t); const mins = h.hr * 60 + Math.round((e.i - f) * 60); return `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; };
+  const exTime = (d, e) => { const f = Math.floor(e.i), h = d.hours[f]; if (!h) return hm(e.t); const mins = h.hr * 60 + Math.round((e.i - f) * 60); return t12(mins); };
   function altSpot(spot) {
     let best = null, bd = 1e9;
     for (const s of SPOTS) {
@@ -598,7 +605,7 @@ if (typeof window !== 'undefined') {
   function dayPanel(spot, d, dd, h, hs) {
     const L = t(), airs = hs.map(x => x.air).filter(x => x != null), airHi = airs.length ? Math.max(...airs) : null;
     const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === dd).map(e => `${e.hi ? L.high : L.low} ${exTime(d, e)}`).join(' · ');
-    return `<div class="dpanel"><div class="dtop"><b>${esc(L.bestAt)} ${String(h.hr).padStart(2, '0')}:00 · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>
+    return `<div class="dpanel"><div class="dtop"><b>${esc(L.bestAt)} ${t12(h.hr * 60, true)} · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>
       <div class="row">
         <span><b>${esc(L.wind)}</b>${h.wdir != null ? arrow(h.wdir) : ''} ${esc(L.ws[h.ws] || '–')} · ${spd(h.wspd)}${h.wdir != null ? ' ' + compass(h.wdir) : ''}${h.gust != null ? `, ${esc(L.gusts)} ${spd(h.gust)}` : ''}</span>
         <span class="wide"><b>${esc(L.swells)}</b>${swellsOf(h).slice(0, 3).map(c => `<span class="sl">${swellLine(c)}</span>`).join('') || '–'}</span>
@@ -633,8 +640,8 @@ if (typeof window !== 'undefined') {
 
   function footer() {
     const L = t(), d = st.stamp ? new Date(st.stamp) : null;
-    const when = d ? `${d.toLocaleDateString(st.lang)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
-    return `<footer>${st.offline ? esc(L.offline) : esc(L.updated)} ${esc(when)}. ${esc(L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
+    const when = d ? `${d.toLocaleDateString(st.lang)} ${t12(d.getHours() * 60 + d.getMinutes())}` : '';
+    return `<footer>${st.offline ? esc(L.offline) : esc(L.updated)} ${esc(when)}${/\.$/.test(when) ? '' : '.'} ${esc(L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
       ${installEvt ? `<p><button class="btn pri" id="inst">${esc(L.install)}</button></p>` : ''}</footer>`;
   }
 
@@ -681,7 +688,7 @@ if (typeof window !== 'undefined') {
   }
 
   const hrs = s => { const [a, b] = s.slice(11, 16).split(':').map(Number); return a + b / 60; };
-  const fmtH = x => { const m = Math.round(x * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+  const fmtH = x => t12(x * 60);
   function light(spot, d, day) {
     const k = d.sun ? d.sun.time.indexOf(day) : -1; if (k < 0) return null;
     const tw = twilightMin(spot.lat, day) / 60, sr = hrs(d.sun.sunrise[k]), ss = hrs(d.sun.sunset[k]);
@@ -733,9 +740,9 @@ if (typeof window !== 'undefined') {
       ${spot && !(spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95) ? (bestWindows(spot, d, day) || []).map(([a, b]) => `<rect x="${x(a).toFixed(1)}" y="0" width="${(x(b) - x(a)).toFixed(1)}" height="${H - 10}" fill="var(--r4)" opacity=".22"/>`).join('') : ''}
       <polygon points="${x(idx[0][0].hr)},${H - 10} ${pts} ${x(idx[idx.length - 1][0].hr)},${H - 10}" fill="${C.tide}" fill-opacity=".18"/>
       <polyline points="${pts}" fill="none" stroke="${C.tide}" stroke-width="2.5"/>
-      ${ex.map(e => { const f = Math.floor(e.i), xx = clampX(x(d.hours[f].hr + e.i - f)), yy = y(e.v); return `<circle cx="${xx}" cy="${yy}" r="3.5" fill="${C.tide}"/><text x="${Math.min(W - 34, Math.max(34, xx))}" y="${e.hi ? Math.max(12, yy - 8) : yy + 16}" text-anchor="middle" font-size="12" fill="currentColor">${esc((e.hi ? t().high : t().low) + ' ' + exTime(d, e))}</text>`; }).join('')}
+      ${ex.map(e => { const f = Math.floor(e.i), xx = clampX(x(d.hours[f].hr + e.i - f)), yy = y(e.v); return `<circle cx="${xx}" cy="${yy}" r="3.5" fill="${C.tide}"/><text x="${Math.min(W - 44, Math.max(44, xx))}" y="${e.hi ? Math.max(12, yy - 8) : yy + 16}" text-anchor="middle" font-size="12" fill="currentColor">${esc((e.hi ? t().high : t().low) + ' ' + exTime(d, e))}</text>`; }).join('')}
       ${ni ? `<line x1="${x(ni[0].hr)}" x2="${x(ni[0].hr)}" y1="8" y2="${H - 10}" stroke="${C.now}" stroke-width="2"/>` : ''}
-      ${[0, 6, 12, 18].map(hh => `<text x="${x(hh)}" y="${H + 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${String(hh).padStart(2, '0')}:00</text>`).join('')}
+      ${[0, 6, 12, 18].map(hh => `<text x="${x(hh)}" y="${H + 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${t12(hh * 60, true)}</text>`).join('')}
     </svg>`;
   }
 
@@ -758,7 +765,7 @@ if (typeof window !== 'undefined') {
       <h2 class="sec">${esc(L.boardFor)}</h2>${boardCard(spot, h)}
       <h2 class="sec">${esc(L.next48)}</h2><div class="hours">${next.map(x => {
         const bh = Math.max(6, x.s.hi / maxHi * 64);
-        return `<div class="h"><span>${x.d === h.d ? '' : esc(dayName(x.d)) + ' '}${String(x.hr).padStart(2, '0')}h</span><b class="num">${ht(x.s.lo, x.s.hi)}</b>
+        return `<div class="h"><span>${x.d === h.d ? '' : esc(dayName(x.d)) + ' '}${t12(x.hr * 60, true)}</span><b class="num">${ht(x.s.lo, x.s.hi)}</b>
           <div class="barbox"><div class="bar r${x.r}" style="height:${bh.toFixed(0)}px"></div></div>
           <span class="per" title="${esc(L.per)}">${x.s.lead ? Math.round(x.s.lead.t) + 's' : '–'}</span><span class="note">${x.s.lead ? compass(x.s.lead.d) : ''}</span>
           <span>${x.wdir != null ? arrow(x.wdir) : ''}${x.wspd != null ? Math.round(st.units === 'm' ? x.wspd * 1.852 : x.wspd) : '–'}</span>
