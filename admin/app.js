@@ -176,11 +176,16 @@ const VSG = (() => {
   function breaker(H, Tp) { if (!(H > 0) || !(Tp > 0)) return 0; return 0.39 * Math.pow(G, 0.2) * Math.pow(Tp * H * H, 0.4); }
   function exposure(spot, dir) { const d = angDiff(dir, spot.swell); return d >= spot.win ? 0 : Math.cos(d / spot.win * Math.PI / 2); }
 
+  // Long-period boost: Komar & Gaughan undersizes long-period groundswell (Surfline found its own model needed
+  // long-period swells about 2 ft bigger). Starts at LP_START s and reaches +LP_GAIN at LP_START + LP_SPAN s.
+  // Conservative to start; tune against real sessions at Jacó and Hermosa.
+  const LP_START = 13, LP_SPAN = 5, LP_GAIN = 0.3;
+  const lpBoost = t => 1 + LP_GAIN * clamp((t - LP_START) / LP_SPAN, 0, 1);
   function surf(spot, comps) {
     let e2 = 0, best = null, bestE = 0;
     for (const c of comps) {
       if (!(c.h > 0) || c.d == null) continue;
-      const hb = breaker(c.h * exposure(spot, c.d), c.t) * (c.w ? 0.6 : 1);
+      const hb = breaker(c.h * exposure(spot, c.d), c.t) * (c.w ? 0.6 : lpBoost(c.t));
       e2 += hb * hb;
       if (hb > bestE) { bestE = hb; best = c; }
     }
@@ -437,6 +442,23 @@ if (typeof window !== 'undefined') {
   const TZ = 'America%2FCosta_Rica';
   const arr = j => Array.isArray(j) ? j : [j];
   async function getJSON(u) { const r = await fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  const BF = ['swell_wave_height', 'swell_wave_period', 'swell_wave_direction', 'secondary_swell_wave_height', 'secondary_swell_wave_period', 'secondary_swell_wave_direction', 'wind_wave_height', 'wind_wave_period', 'wind_wave_direction'];
+  const BV = BF.join(',');
+  const compsAt = (H, i) => [
+    { h: H.swell_wave_height?.[i], t: H.swell_wave_period?.[i], d: H.swell_wave_direction?.[i] },
+    { h: H.secondary_swell_wave_height?.[i], t: H.secondary_swell_wave_period?.[i], d: H.secondary_swell_wave_direction?.[i] },
+    { h: H.wind_wave_height?.[i], t: H.wind_wave_period?.[i], d: H.wind_wave_direction?.[i], w: 1 }];
+  function blend(spot, base, others) {
+    const B = base?.hourly; if (!B?.time) return;
+    for (const o of others) {
+      const O = o?.hourly; if (!O?.time) continue;
+      const at = {}; O.time.forEach((t, j) => { at[t] = j; });
+      B.time.forEach((t, i) => {
+        const j = at[t]; if (j == null || !(O.swell_wave_height?.[j] > 0)) return;
+        if (VSG.surf(spot, compsAt(O, j)).hi > VSG.surf(spot, compsAt(B, i)).hi) for (const f of BF) { if (!B[f]) B[f] = []; B[f][i] = O[f]?.[j] ?? null; }
+      });
+    }
+  }
   async function fetchLive() {
     const la = SPOTS.map(s => s.lat).join(','), lo = SPOTS.map(s => s.lon).join(',');
     const [mar, fc] = await Promise.all([
@@ -452,6 +474,10 @@ if (typeof window !== 'undefined') {
       }
       raw[s.id] = [m, F[i]];
     }));
+    // Model blend: also ask DWD's GWAM and NOAA's GFS-Wave. For each hour at each break, keep the swell data from
+    // whichever model gives the biggest surf there, so a swell that any one model sees reaches the report.
+    const extra = await Promise.all(['gwam', 'ncep_gfswave025'].map(md => getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${BV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea&models=${md}`).then(arr).catch(() => null)));
+    SPOTS.forEach((s, i) => blend(s, raw[s.id][0], extra.map(e => e && e[i])));
     const LV = 'swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction';
     for (const q of ['forecast_days=16&models=ncep_gfswave016', 'forecast_days=10&models=meteofrance_wave', 'forecast_days=8']) {
       try { const Lr = arr(await getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${LV}&timezone=${TZ}&${q}&cell_selection=sea`)); SPOTS.forEach((s, i) => raw[s.id][2] = Lr[i]); break; } catch {}
