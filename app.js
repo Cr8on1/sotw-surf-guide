@@ -418,7 +418,10 @@ if (typeof window !== 'undefined') {
   // Subtle, tap-to-open color key for the rating bars (no script needed).
   const colorKey = () => { const L = t(); return `<details class="ckey"><summary>ⓘ ${esc(L.keyQ)}</summary><p>${esc(L.keyTxt)}</p><div class="ckey-g">${[1, 2, 3, 4, 0].map(r => `<span><i class="r${r}"></i>${esc(L.rate[r])}</span>`).join('')}</div></details>`; };
   const chip = r => `<span class="chip r${r}">${esc(t().rate[r])}</span>`;
-  const local = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:00`; };
+  // Costa Rica time, whatever the phone's own time zone (the forecast hours are Costa Rica time too).
+  const crNow = () => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); return p; };
+  const local = () => { const p = crNow(); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
+  const clock = () => { const p = crNow(); return `${p.hour}:${p.minute}`; };
 
   const boardSVG = (type, col) => {
     const s = { soft: [92, 15, 'r'], long: [96, 12, 'r'], mid: [82, 12.5, 'r'], fish: [62, 14, 'f'], short: [72, 10.5, 'p'], step: [82, 10, 'p'], gun: [94, 9.5, 'p'] }[type] || [72, 11, 'p'];
@@ -553,7 +556,7 @@ if (typeof window !== 'undefined') {
   function heroCard(spot, d, link) {
     const i = nowIdx(d), h = d.hours[i], L = t();
     return `<${link ? `a href="#spot-${spot.id}"` : 'div'} class="hero">
-      <div class="when">${esc(L.now)} · ${String(h.hr).padStart(2, '0')}:00 · ${esc(dFull(h.d))}</div>
+      <div class="when">${esc(L.now)} <span class="num" data-clock>${clock()}</span> · ${esc(dFull(h.d))}</div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(spot.n)}</h2><div style="opacity:.85;font-size:14px">${esc(nm(REGIONS.find(r => r[0] === spot.r)[1]))}</div>${lvlTag(spot)}</div>
       ${link ? chip(h.r) : `<button class="star" id="star" aria-label="${esc(st.favs.includes(spot.id) ? L.unfav : L.fav)}">${st.favs.includes(spot.id) ? '★' : '☆'}</button>`}</div>
       <div class="big num">${ht(h.s.lo, h.s.hi)}<small>${hu()}</small></div>
@@ -875,5 +878,14 @@ if (typeof window !== 'undefined') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') document.addEventListener('pointerup', go, { once: true }); });
   })();
   render(); load(false); loadPromo();
+  // Live clock beside "Now". When the hour turns over, redraw so the cards show the new hour's conditions
+  // (skipped while someone is typing in a form, so nothing they're writing is lost).
+  let hourShown = local();
+  const tick = () => {
+    const c = clock(); document.querySelectorAll('[data-clock]').forEach(e => { if (e.textContent !== c) e.textContent = c; });
+    const hr = local(); if (hr !== hourShown) { hourShown = hr; const a = document.activeElement; if (!(a && a.matches('input,textarea,select'))) render(); }
+  };
+  setInterval(tick, 15e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
