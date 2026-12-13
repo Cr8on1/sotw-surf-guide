@@ -553,7 +553,7 @@ if (typeof window !== 'undefined') {
   function heroCard(spot, d, link) {
     const i = nowIdx(d), h = d.hours[i], L = t();
     return `<${link ? `a href="#spot-${spot.id}"` : 'div'} class="hero">
-      <div class="when">${esc(L.today)} · ${esc(dFull(h.d))}</div>
+      <div class="when">${esc(L.now)} · ${String(h.hr).padStart(2, '0')}:00 · ${esc(dFull(h.d))}</div>
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(spot.n)}</h2><div style="opacity:.85;font-size:14px">${esc(nm(REGIONS.find(r => r[0] === spot.r)[1]))}</div>${lvlTag(spot)}</div>
       ${link ? chip(h.r) : `<button class="star" id="star" aria-label="${esc(st.favs.includes(spot.id) ? L.unfav : L.fav)}">${st.favs.includes(spot.id) ? '★' : '☆'}</button>`}</div>
       <div class="big num">${ht(h.s.lo, h.s.hi)}<small>${hu()}</small></div>
