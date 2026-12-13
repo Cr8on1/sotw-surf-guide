@@ -113,7 +113,7 @@ const VSG = (() => {
         big:'At {z} today, {s} is past your level. Sit this one out or pick a smaller break.'},
       tryAlt:'Try instead', lvlTag:['', 'Not for beginners', 'Advanced only'],
       gusts:'gusts', swells:'Swells', tomorrow:'Tomorrow', keyBest:'Best tide for this break', keyDark:'Dark', keyTw:'Twilight', bestOn:'Best tide', bestTide:'Best tide', bestSwell:'Best swell', bestWind:'Best wind', worksAt:'Works at', tl:['Low','Mid','High'], tlTo:'to', allTides:'All tides', bestToday:'Best tide', noneToday:'Not in daylight', bestNote:'shaded green', watch:'Swell watch', watchNote:'Days 8 to 16: size and swell only, not rated yet. Each day gets its rating color once it reaches the 7-day report. An early look that often changes.',
-      conf:['Looking likely','Possible','Early sign'], alertT:'Swell on the way', alertTxt:'{p}s {dir} swell, around {z} at {s}, from {day}.', noWatch:'No long-range data right now.', watchHere:'Swell watch', keyQ:'What the colors mean', keyTxt:'Bar length is wave size. Color is the rating: size for this break, period, wind and tide. Each day shows its best daylight hour.', firstLight:'First light', lastLight:'Last light', airT:'Air', uvLvl:['low','moderate','high','very high','extreme'], uvTip:'SPF 50', energy:'Wave power', energyNote:'Offshore swell energy (estimate). Higher means more push in the waves.',
+      conf:['Looking likely','Possible','Early sign'], alertT:'Swell on the way', alertTxt:'{p}s {dir} swell, around {z} at {s}, from {day}.', noWatch:'No long-range data right now.', watchHere:'Swell watch', keyQ:'What the colors mean', keyTxt:'Bar length is wave size. Color is the rating: size for this break, period, wind and tide. Each day’s color is its best 3-hour session (as good as its weakest hour), with the time shown. The thin strip under each bar is every hour from 6am to 6pm.', firstLight:'First light', lastLight:'Last light', airT:'Air', uvLvl:['low','moderate','high','very high','extreme'], uvTip:'SPF 50', energy:'Wave power', energyNote:'Offshore swell energy (estimate). Higher means more push in the waves.',
       eLvl:['Weak','Moderate','Solid','Strong','Heavy'], per:'Period',
       boardFor:'Board for today', ideal:'Best fit', fromQuiver:'From your quiver', addBoards:'Add your boards in My quiver for a pick from what you own.',
       level:'Your level', lv:['Beginner','Intermediate','Advanced','Expert'], quiverTitle:'My boards', add:'Add', len:'Length', noLen:'Length: not sure', none:'No boards yet.', remove:'Remove',
@@ -142,7 +142,7 @@ const VSG = (() => {
         big:'Con {z} hoy, {s} pasa tu nivel. Mejor no entrar o buscá una playa más pequeña.'},
       tryAlt:'Probá mejor', lvlTag:['', 'No para principiantes', 'Solo avanzados'],
       gusts:'ráfagas', swells:'Swells', tomorrow:'Mañana', keyBest:'Mejor marea para esta playa', keyDark:'Noche', keyTw:'Penumbra', bestOn:'Mejor marea', bestTide:'Mejor marea', bestSwell:'Mejor swell', bestWind:'Mejor viento', worksAt:'Funciona con', tl:['Baja','Media','Alta'], tlTo:'a', allTides:'Todas las mareas', bestToday:'Mejor marea', noneToday:'No hay con luz', bestNote:'sombreado verde', watch:'Vigilancia de swell', watchNote:'Días 8 a 16: solo tamaño y swell, todavía sin calificar. Cada día recibe su color cuando entra al reporte de 7 días. Un primer vistazo que cambia seguido.',
-      conf:['Se ve probable','Posible','Primera señal'], alertT:'Viene swell', alertTxt:'Swell del {dir} de {p}s, cerca de {z} en {s}, desde el {day}.', noWatch:'No hay datos de largo plazo por ahora.', watchHere:'Vigilancia de swell', keyQ:'Qué significan los colores', keyTxt:'El largo de la barra es el tamaño de la ola. El color es la calificación: tamaño para esta playa, período, viento y marea. Cada día muestra su mejor hora con luz.', firstLight:'Primera luz', lastLight:'Última luz', airT:'Aire', uvLvl:['bajo','moderado','alto','muy alto','extremo'], uvTip:'SPF 50', energy:'Potencia de ola', energyNote:'Energía del swell mar adentro (estimada). Más alta significa olas con más empuje.',
+      conf:['Se ve probable','Posible','Primera señal'], alertT:'Viene swell', alertTxt:'Swell del {dir} de {p}s, cerca de {z} en {s}, desde el {day}.', noWatch:'No hay datos de largo plazo por ahora.', watchHere:'Vigilancia de swell', keyQ:'Qué significan los colores', keyTxt:'El largo de la barra es el tamaño de la ola. El color es la calificación: tamaño para esta playa, período, viento y marea. El color de cada día es su mejor sesión de 3 horas (tan buena como su peor hora), con el horario. La franja fina debajo de cada barra muestra cada hora de 6 a. m. a 6 p. m.', firstLight:'Primera luz', lastLight:'Última luz', airT:'Aire', uvLvl:['bajo','moderado','alto','muy alto','extremo'], uvTip:'SPF 50', energy:'Potencia de ola', energyNote:'Energía del swell mar adentro (estimada). Más alta significa olas con más empuje.',
       eLvl:['Débil','Moderada','Sólida','Fuerte','Pesada'], per:'Período',
       boardFor:'Tabla para hoy', ideal:'La ideal', fromQuiver:'De tus tablas', addBoards:'Agregá tus tablas en Mis tablas para elegir entre las que tenés.',
       level:'Tu nivel', lv:['Principiante','Intermedio','Avanzado','Experto'], quiverTitle:'Mis tablas', add:'Agregar', len:'Largo', noLen:'Largo: no sé', none:'Todavía no hay tablas.', remove:'Quitar',
@@ -558,16 +558,41 @@ if (typeof window !== 'undefined') {
   const uvTxt = (d, day) => { const k = d.sun?.uv_index_max ? d.sun.time.indexOf(day) : -1; let u = k >= 0 ? d.sun.uv_index_max[k] : null;
     if (u == null) return ''; u = Math.round(u); const L = t(), b = u < 3 ? 0 : u < 6 ? 1 : u < 8 ? 2 : u < 11 ? 3 : 4; return `UV ${Math.round(u)} ${L.uvLvl[b]}${b >= 2 ? ', ' + L.uvTip : ''}`; };
   // 7-day list. Each day is a button; tapping it opens that day's full readout (at its best daylight hour) under the row.
+  // Best session of a day: the 3 consecutive daylight hours whose weakest hour rates highest (bigger surf breaks ties).
+  function bestWindow(hs) {
+    const n = Math.min(3, hs.length); let win = null;
+    for (let i = 0; i + n <= hs.length; i++) {
+      const w = hs.slice(i, i + n); if (w[n - 1].hr - w[0].hr !== n - 1) continue;
+      const r = Math.min(...w.map(x => x.r)), size = Math.max(...w.map(x => x.s.hi));
+      if (!win || r > win.r || (r === win.r && size > win.size)) win = { r, size, w };
+    }
+    if (!win) { const b = hs.reduce((a, x) => x.r > a.r ? x : a); win = { r: b.r, size: b.s.hi, w: [b] }; }
+    return win;
+  }
+  // Thin strip under a day's bar: every surfable hour in its rating color, 6am on the left to 6pm on the right.
+  function hourStrip(hs) {
+    const n = hs.length; if (!n) return '';
+    const stops = hs.map((h, i) => `var(--r${h.r}) ${(i / n * 100).toFixed(1)}% ${((i + 1) / n * 100).toFixed(1)}%`).join(',');
+    return `<div class="hstrip" style="background:linear-gradient(90deg,${stops})" aria-hidden="true"></div>`;
+  }
+  // "6–9am", "11am–2pm" (Spanish: "6–9 a. m.").
+  function hourSpan(a, b) {
+    const es = st.lang === 'es', ap = h => (h % 24) < 12 ? (es ? ' a. m.' : 'am') : (es ? ' p. m.' : 'pm'), x = h => (h % 12) || 12;
+    return ap(a) === ap(b) ? `${x(a)}–${x(b)}${ap(b)}` : `${x(a)}${ap(a)}–${x(b)}${ap(b)}`;
+  }
   function daysBlock(spot, d) {
     const L = t(), h = d.hours[nowIdx(d)];
     const allDays = [...new Set(d.hours.map(x => x.d))], ti = Math.max(0, allDays.indexOf(h.d)), days = allDays.slice(Math.max(0, ti - 1), ti + 7);
     const maxHi = Math.max(...d.hours.filter(daylight).map(x => x.s.hi), 0.3);
     return days.map(dd => {
       const hs = d.hours.filter(x => x.d === dd && daylight(x)); if (!hs.length) return '';
-      const best = hs.reduce((a, b) => b.r > a.r || (b.r === a.r && b.s.hi > a.s.hi) ? b : a);
-      const lo = best.s.lo, hi = best.s.hi, open = st.dopen === dd; // size of the same hour that sets the color
-      return `<button type="button" class="d${open ? ' open' : ''}" data-day="${esc(dd)}" aria-expanded="${open}"><span class="dl${dd < h.d ? ' past' : ''}">${esc(dd === h.d ? L.today : dd < h.d ? L.yesterday : dayName(dd))}<small>${esc(dShort(dd))}</small></span><div class="track"><div class="fill r${best.r}" style="width:${Math.max(6, hi / maxHi * 100).toFixed(0)}%"></div></div>
-        <span class="num" style="text-align:end">${ht(lo, hi)} ${hu()} <i class="chev">${open ? '▴' : '▾'}</i></span><span></span><small class="note">${best.s.lead ? `${esc(L.swell)} ${Math.round(best.s.lead.t)}s ${compass(best.s.lead.d)}` : ''}</small></button>${open ? dayPanel(spot, d, dd, best, hs) : ''}`;
+      // The day's color is its best 3-hour session, rated by the weakest hour in it, so a day only shows Good
+      // when conditions hold for a real session (not one glassy hour at dawn). Size and the tap-open readout
+      // come from the best hour inside that session.
+      const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs), best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && b.s.hi > a.s.hi) ? b : a);
+      const lo = best.s.lo, hi = best.s.hi, open = st.dopen === dd;
+      return `<button type="button" class="d${open ? ' open' : ''}" data-day="${esc(dd)}" aria-expanded="${open}"><span class="dl${dd < h.d ? ' past' : ''}">${esc(dd === h.d ? L.today : dd < h.d ? L.yesterday : dayName(dd))}<small>${esc(dShort(dd))}</small></span><div><div class="track"><div class="fill r${win.r}" style="width:${Math.max(6, hi / maxHi * 100).toFixed(0)}%"></div></div>${hourStrip(sh.length ? sh : hs)}</div>
+        <span class="num" style="text-align:end">${ht(lo, hi)} ${hu()} <i class="chev">${open ? '▴' : '▾'}</i></span><span></span><small class="note"><b>${esc(L.rate[win.r])} ${esc(hourSpan(win.w[0].hr, win.w[win.w.length - 1].hr + 1))}</b>${best.s.lead ? ` · ${esc(L.swell)} ${Math.round(best.s.lead.t)}s ${compass(best.s.lead.d)}` : ''}</small></button>${open ? dayPanel(spot, d, dd, best, hs) : ''}`;
     }).join('');
   }
   function dayPanel(spot, d, dd, h, hs) {
