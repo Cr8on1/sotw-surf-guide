@@ -486,13 +486,17 @@ if (typeof window !== 'undefined') {
   }
   function process(raw) { const out = {}; for (const s of SPOTS) { const r = raw[s.id]; if (r && r[0]?.hourly) { out[s.id] = build(s, r[0], r[1]); out[s.id].long = buildLong(s, r[2]); } } return out; }
 
+  // Saved forecast data is tied to how it was fetched and processed. Bump DATA_VERSION whenever that changes
+  // (models, blend, sizing) so phones drop the old saved forecast and fetch fresh data at once.
+  const DATA_VERSION = 2, DATA_KEY = 'cache-v' + DATA_VERSION;
+  try { localStorage.removeItem((TH.id || 'surf') + '.cache'); } catch {} // the old, unversioned saved forecast
   async function load(force) {
-    const c = store.get('cache', null);
+    const c = store.get(DATA_KEY, null);
     if (!force && c && Date.now() - c.at < 45 * 60e3) { st.data = process(c.raw); st.stamp = c.at; render(); return; }
     if (!st.data) { $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
     try {
       const raw = await fetchLive();
-      store.set('cache', { at: Date.now(), raw });
+      store.set(DATA_KEY, { at: Date.now(), raw });
       st.data = process(raw); st.stamp = Date.now(); st.demo = false; st.offline = false;
     } catch (e) {
       if (c) { st.data = process(c.raw); st.stamp = c.at; st.offline = true; }
