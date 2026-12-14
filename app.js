@@ -111,7 +111,7 @@ const VSG = (() => {
       rate:['Flat','Poor','Fair','Good','Epic'], ws:{glassy:'Glassy',off:'Offshore','xoff':'Cross-offshore',cross:'Cross-shore','xon':'Cross-onshore',on:'Onshore'},
       tide:'Tide', rising:'rising', falling:'falling', low:'Low', high:'High', mid:'Mid', water:'Water', wind:'Wind', period:'Period', swell:'Swell',
       primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', sessT:'Best sessions (on the tide)', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
-      cams:'Live cams', nearCam:'No cam here yet. Nearest:', noCam:'No public cam found for this break yet.', about:'About the break', back:'All breaks',
+      cams:'Live cams', nearCam:'No cam here yet. Nearest:', noCam:'No public cam found for this break yet.', about:'About the break', hazT:'Heads up', haz:{rip:['Rip currents','Strong currents pull out to sea. If one catches you, paddle sideways, parallel to the beach, not straight back in.'], croc:['Crocodiles','They live in the nearby river mouth or estuary. Keep clear of it, especially at dawn, dusk and after heavy rain.'], rock:['Rocks or reef','Hard bottom close under the waves. Check it at low tide and watch your feet and fins.'], dirty:['Dirty water after rain','River runoff makes the water murky. Skip it after heavy rain, especially with open cuts.'], crowd:['Crowded','A busy lineup when it’s good. Wait your turn.'], expert:['Experts only','A powerful, heavy or shallow wave. Not for beginners.'], access:['Boat or hike in','No easy way in from the beach: you need a boat, a long walk or a climb.'], locals:['Respect the locals','A tight local crowd. Go with someone from the area, or be very respectful about priority.'], shark:['Sharks','Shark attacks have been recorded here, including a fatal one in 2011. Rare, but real.']}, back:'All breaks',
       no:{lvl:'Not a break for you yet',big:'Too big for you today'},
       noTxt:{beg:'{s} is not a place to learn. Even at 1–2 ft it has strong rips and a hard shorebreak, and people get into real trouble. Learn somewhere mellower, ideally with an instructor.',
         int:'{s} is for advanced surfers: heavy, hollow waves and strong rips. Build up at mellower breaks first.',
@@ -149,7 +149,7 @@ const VSG = (() => {
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
       tide:'Marea', rising:'subiendo', falling:'bajando', low:'Baja', high:'Alta', mid:'Media', water:'Agua', wind:'Viento', period:'Período', swell:'Swell',
       primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', sessT:'Mejores sesiones (con la marea)', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
-      cams:'Cámaras en vivo', nearCam:'Aún no hay cámara aquí. La más cercana:', noCam:'No encontramos una cámara pública para esta playa.', about:'Sobre la ola', back:'Todas las playas',
+      cams:'Cámaras en vivo', nearCam:'Aún no hay cámara aquí. La más cercana:', noCam:'No encontramos una cámara pública para esta playa.', about:'Sobre la ola', hazT:'Ojo', haz:{rip:['Corrientes de resaca','Corrientes fuertes que jalan mar adentro. Si te agarra una, remá de lado, paralelo a la playa, no directo a la orilla.'], croc:['Cocodrilos','Viven en la desembocadura o el estero cercano. Alejate de ahí, sobre todo al amanecer, al atardecer y después de lluvias fuertes.'], rock:['Rocas o arrecife','Fondo duro cerca de donde rompe. Revisalo en marea baja y cuidá los pies y las quillas.'], dirty:['Agua sucia tras lluvia','El río ensucia el agua. Evitalo después de lluvias fuertes, sobre todo con heridas abiertas.'], crowd:['Mucha gente','Se llena cuando está bueno. Esperá tu turno.'], expert:['Solo expertos','Ola potente, pesada o de poco fondo. No es para principiantes.'], access:['Bote o caminata','Sin acceso fácil desde la playa: hace falta bote, una caminata larga o bajar por rocas.'], locals:['Respetá a los locales','Lineup de locales. Andá con alguien de la zona o respetá mucho la prioridad.'], shark:['Tiburones','Se han registrado ataques de tiburón aquí, uno fatal en 2011. Es raro, pero pasa.']}, back:'Todas las playas',
       no:{lvl:'Todavía no es una ola para vos',big:'Muy grande para vos hoy'},
       noTxt:{beg:'{s} no es para aprender. Aun con 1–2 pies tiene corrientes fuertes y una orilla que revienta duro, y la gente se mete en problemas serios. Aprendé en un lugar más tranquilo, idealmente con instructor.',
         int:'{s} es para surfistas avanzados: olas pesadas y tuberas con corrientes fuertes. Agarrá experiencia en playas más tranquilas primero.',
@@ -906,6 +906,27 @@ if (typeof window !== 'undefined') {
     return bd < 60 ? [best, Math.round(bd)] : null;
   }
 
+  // Heads up: hazard icons on each spot page. Only hazards that independent sources agree on (Wannasurf spot pages,
+  // CostaRicaWaves guides, news reports), checked Dec 2026 and approved by Creighton. Don't add one-source items.
+  const HAZ = {
+    caldera: ['rock', 'expert'], barranca: ['croc', 'dirty', 'locals', 'crowd'], tivives: ['croc', 'rip'], guacalillo: ['croc', 'rip'],
+    escondida: ['rock', 'expert', 'access', 'locals'], herradura: ['rock', 'expert', 'access'], jaco: ['rip'], rocaloca: ['rock', 'expert'],
+    hermosa: ['rip', 'expert', 'rock'], hermosasur: ['rip', 'dirty'], esterillos: ['rip', 'rock', 'croc'], esterilloscentro: ['croc'],
+    esterilloseste: ['croc'], bejuco: ['rip'], damas: ['croc', 'rip', 'expert', 'access'], quepos: ['dirty'], playitas: ['rock'],
+    manuel: ['rip', 'crowd'], dominical: ['rip', 'expert'], pavones: ['rock', 'crowd'], witch: ['access'],
+    grande: ['shark', 'croc', 'rip', 'crowd'], tamarindo: ['croc', 'rock'], avellanas: ['rock'], negra: ['rock', 'expert', 'crowd'], malpais: ['rock'],
+  };
+  const HZI = {
+    rip: '<path d="M3 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M12 14V4M8 8l4-4 4 4"/>',
+    croc: '<path d="M2 20.5c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/><path d="M2.5 17c0-2.6 2.6-4.6 6.3-4.6.5-1.9 1.9-3.2 3.5-3.2s2.6 1.3 3.1 3.2H20a2.2 2.2 0 0 1 0 4.6z"/><path d="M13.5 17l.8-1.5.8 1.5M16.6 17l.8-1.5.8 1.5"/><circle cx="12.4" cy="11.8" r="1.1" fill="currentColor" stroke="none"/>',
+    rock: '<path d="M3 19l4-7 3 3 4-8 7 12z"/>',
+    dirty: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="16.5" r="1" fill="currentColor" stroke="none"/>',
+    crowd: '<circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5M11.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5"/>',
+    expert: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+    access: '<path d="M3 15h18l-3 4H6z"/><path d="M12 15V4l6 8h-6"/>',
+    locals: '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M15 11l2 2 4-4"/>',
+    shark: '<path d="M5 16c2-6 6-10 12-11-2 3-2 7 0 11"/><path d="M2 19c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0"/>',
+  };
   function vSpot(id) {
     const spot = SPOTS.find(s => s.id === id), d = st.data[id], L = t();
     if (!spot || !d) return vSpots();
@@ -943,6 +964,8 @@ if (typeof window !== 'undefined') {
         <div class="kv"><b>${esc(L.bestWind)}</b><span>${arrow(spot.off)} ${compass(spot.off)}</span><small>${esc(L.ws.off)}</small></div>
         <div class="kv"><b>${esc(L.worksAt)}</b><span class="num">${ftr}</span></div></div>
       <div class="card" style="margin-top:10px"><p style="margin:0">${esc(spot[st.lang])}</p></div>`;
+    const hz = HAZ[spot.id] || [];
+    if (hz.length) o += `<h3 class="sec">${esc(L.hazT)}</h3><div class="haz">${hz.map(k => `<details class="hz"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${HZI[k]}</svg><span>${esc(L.haz[k][0])}</span></summary><p>${esc(L.haz[k][1])}</p></details>`).join('')}</div>`;
     return o + footer();
   }
 
