@@ -506,7 +506,13 @@ if (typeof window !== 'undefined') {
   const MV = 'swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction,sea_level_height_msl,sea_surface_temperature';
   const TZ = 'America%2FCosta_Rica';
   const arr = j => Array.isArray(j) ? j : [j];
-  async function getJSON(u) { const r = await fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  // Requests give up after 12 s, so one slow answer from the weather server can't hold the whole report hostage.
+  async function getJSON(u, ms = 12000) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer', signal: ac.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(tm); }
+  }
+  const getJSON2 = u => getJSON(u).catch(() => getJSON(u)); // the two main requests get one retry
   const BF = ['swell_wave_height', 'swell_wave_period', 'swell_wave_direction', 'secondary_swell_wave_height', 'secondary_swell_wave_period', 'secondary_swell_wave_direction', 'wind_wave_height', 'wind_wave_period', 'wind_wave_direction'];
   const BV = BF.join(',');
   const compsAt = (H, i) => [
@@ -527,8 +533,8 @@ if (typeof window !== 'undefined') {
   async function fetchLive() {
     const la = SPOTS.map(s => s.lat).join(','), lo = SPOTS.map(s => s.lon).join(',');
     const [mar, fc] = await Promise.all([
-      getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${MV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea`),
-      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index,precipitation&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn&timezone=${TZ}&forecast_days=7&past_days=3`),
+      getJSON2(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${MV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea`),
+      getJSON2(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index,precipitation&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn&timezone=${TZ}&forecast_days=7&past_days=3`),
     ]);
     const M = arr(mar), F = arr(fc), raw = {};
     await Promise.all(SPOTS.map(async (s, i) => {
@@ -560,6 +566,8 @@ if (typeof window !== 'undefined') {
   async function load(force) {
     const c = await fcGet();
     if (!force && c && Date.now() - c.at < 45 * 60e3) { st.data = process(c.raw); st.stamp = c.at; render(); return; }
+    // Older saved forecast: show it straight away, then swap in the fresh one when it arrives.
+    if (!st.data && c) { st.data = process(c.raw); st.stamp = c.at; render(); }
     if (!st.data) { $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
     try {
       const raw = await fetchLive();
