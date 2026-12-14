@@ -107,7 +107,7 @@ const VSG = (() => {
 
   const T = {
     en: { app:'Surf Report', sub:'Costa Rica Pacific',  tSpots:'Surf', tMap:'Map', tQuiver:'My quiver', tNews:'News',
-      map:{title:'Swell map', note:'Colour is the main swell’s height out at sea; arrows show which way it’s heading. Pins are each break’s rating at that time. Drag to move, pinch to zoom: right in to one beach, or out to the whole Pacific to see where a swell starts.', upd:'Updated', noData:'The swell map isn’t available right now. Check your connection and try again.', tap:'Tap a break or the water for details.', open:'Open report', swell:'Swell', play:'Play', pause:'Pause', time:'Forecast time', now:'now', zin:'Zoom in', zout:'Zoom out', nr:'Not rated for this time', show:'Show', size:'Size', period:'Period', noteP:'Colour is the main swell’s period, the seconds between waves. Long-period groundswell (bright) is easy to follow as it travels out from the storm that made it; press play to watch a pulse move across the ocean.', osm:'Coastline: GSHHG (Wessel & Smith) and Natural Earth.'}, yours:'Your breaks', all:'All Pacific breaks',
+      map:{title:'Swell map', note:'Colour is the main swell’s height out at sea; arrows show which way it’s heading. Pins are each break’s rating at that time. Drag to move, pinch to zoom: right in to one beach, or out to the whole Pacific to see where a swell starts.', upd:'Updated', noData:'The swell map isn’t available right now. Check your connection and try again.', tap:'Tap a break or the water for details.', open:'Open report', swell:'Swell', play:'Play', pause:'Pause', time:'Forecast time', now:'now', zin:'Zoom in', zout:'Zoom out', nr:'Not rated for this time', show:'Show', size:'Size', period:'Period', noteP:'Colour is the main swell’s period, the seconds between waves. Long-period groundswell (bright) is easy to follow as it travels out from the storm that made it; press play to watch a pulse move across the ocean.', osm:'Coastline: GSHHG (Wessel & Smith) and Natural Earth.'}, yours:'Your breaks', all:'All Pacific breaks', edit:'Edit', done:'Done', favHint:'Tap × to take a break off the top. Open a region below and tap + on any break to add it.', favEmpty:'No breaks up here yet. Tap Edit, then + on any break below.',
       rate:['Flat','Poor','Fair','Good','Epic'], ws:{glassy:'Glassy',off:'Offshore','xoff':'Cross-offshore',cross:'Cross-shore','xon':'Cross-onshore',on:'Onshore'},
       tide:'Tide', rising:'rising', falling:'falling', low:'Low', high:'High', mid:'Mid', water:'Water', wind:'Wind', period:'Period', swell:'Swell',
       primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', sessT:'Best sessions (on the tide)', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
@@ -145,7 +145,7 @@ const VSG = (() => {
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
       noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
-      map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell no está disponible ahora. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico',
+      map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell no está disponible ahora. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico', edit:'Editar', done:'Listo', favHint:'Tocá × para sacar una playa de arriba. Abrí una región abajo y tocá + en cualquier playa para agregarla.', favEmpty:'Todavía no hay playas acá. Tocá Editar y después + en cualquier playa de abajo.',
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
       tide:'Marea', rising:'subiendo', falling:'bajando', low:'Baja', high:'Alta', mid:'Media', water:'Agua', wind:'Viento', period:'Período', swell:'Swell',
       primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', sessT:'Mejores sesiones (con la marea)', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
@@ -768,6 +768,11 @@ if (typeof window !== 'undefined') {
   }
 
   function spotRow(s) {
+    if (st.fedit) { const on = st.favs.includes(s.id), L = t();
+      return `<div class="rowe">${spotLink(s)}<button class="fa${on ? ' on' : ''}" type="button" data-fav="${esc(s.id)}" aria-pressed="${on}" aria-label="${esc(on ? L.unfav : L.fav)}: ${esc(s.n)}">${on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'}</button></div>`; }
+    return spotLink(s);
+  }
+  function spotLink(s) {
     const L = t(), d = st.data[s.id], x = d.hours[nowIdx(d)];
     return `<a href="#spot-${s.id}"><span class="nm">${esc(s.n)} ${lvlTag(s)}</span><span class="rt"><span class="num">${ht(x.s.lo, x.s.hi)} ${hu()}</span>${chip(x.r)}</span>
           <span class="sub">${x.s.lead ? `${Math.round(x.s.lead.t)}s ${compass(x.s.lead.d)} · ` : ''}${x.wdir != null ? arrow(x.wdir) : ''} ${esc(L.ws[x.ws] || '–')} · ${spd(x.wspd)} · ${esc(tideTxt(x.tide))}</span></a>`;
@@ -810,7 +815,12 @@ if (typeof window !== 'undefined') {
     h += swellAlert(true);
     if (st.promo) h += `<a href="#news" style="text-decoration:none;color:inherit;display:block;margin-bottom:16px">${promoCard(st.promo, true)}</a>`;
     const favs = SPOTS.filter(s => st.favs.includes(s.id) && D[s.id]);
-    if (favs.length) h += `<h2 class="sec">${esc(L.yours)}</h2><div class="fav">${favs.map(s => heroCard(s, D[s.id], true)).join('')}</div>`;
+    // Your breaks: the big cards up top. Jacó + Hermosa North + South by default; Edit lets anyone take cards off (×)
+    // and add any break from the lists below (+). No limit on how many.
+    const ed = st.fedit;
+    h += `<div class="sech"><h2 class="sec">${esc(L.yours)}</h2><button class="edb" id="fedit" type="button" aria-pressed="${ed ? 'true' : 'false'}">${esc(ed ? L.done : L.edit)}</button></div>`;
+    if (favs.length) h += `<div class="fav">${favs.map(s => ed ? `<div class="favw">${heroCard(s, D[s.id], true)}<button class="fx" type="button" data-unfav="${esc(s.id)}" aria-label="${esc(L.unfav)}: ${esc(s.n)}">×</button></div>` : heroCard(s, D[s.id], true)).join('')}</div>`;
+    if (ed || !favs.length) h += `<p class="note">${esc(favs.length ? L.favHint : L.favEmpty)}</p>`;
     h += `<h2 class="sec">${esc(L.all)}</h2>`;
     for (const [r, label] of REGIONS) {
       const ss = SPOTS.filter(s => s.r === r && D[s.id]);
@@ -1307,6 +1317,9 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
     else if (b.id === 'tipx') { store.set('tipOff', true); render(); }
+    else if (b.id === 'fedit') { st.fedit = !st.fedit; render(); }
+    else if (b.dataset.unfav != null) { st.favs = st.favs.filter(x => x !== b.dataset.unfav); store.set('favs', st.favs); render(); }
+    else if (b.dataset.fav != null) { const id = b.dataset.fav; st.favs = st.favs.includes(id) ? st.favs.filter(x => x !== id) : [...st.favs, id]; store.set('favs', st.favs); render(); }
     else if (b.id === 'ihow') { st.ihow = true; render(); }
     else if (b.id === 'prm' && TH.admin) { if (!st.rmArm) { st.rmArm = true; render(); } else publish({}, t().adm.removed); }
     else if (b.id === 'chkey' && TH.admin) { store.set('adminKey', ''); st.msg = null; render(); }
