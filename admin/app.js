@@ -1055,7 +1055,7 @@ if (typeof window !== 'undefined') {
   // someone zooms out that far). land.json is the coastline (GSHHG full resolution along Costa Rica, Natural Earth elsewhere),
   // basin_land.json the Pacific rim. Longitudes run continuously west of -180 so the Pacific isn't cut at the date line.
   const MAP_BASE = '/surf-map/';
-  const MPAL = [[0, [11, 26, 58]], [2, [31, 58, 138]], [4, [91, 42, 160]], [6, [163, 42, 156]], [8, [224, 69, 123]], [11, [247, 146, 108]], [15, [255, 227, 189]]]; // swell height in ft → colour
+  const MPAL = [[0, [16, 32, 84]], [1, [28, 72, 170]], [2, [22, 128, 214]], [3, [20, 178, 214]], [4, [34, 196, 150]], [5, [120, 210, 70]], [6, [226, 218, 52]], [7, [250, 168, 40]], [8, [240, 104, 44]], [10, [214, 40, 70]], [12, [160, 40, 150]], [15, [240, 214, 255]]]; // swell height in ft → colour: most of the colour change sits in 0–10 ft, the sizes we actually get; 10–15+ ft runs crimson → purple → pale lilac
   const MCS = Math.cos(9.5 * Math.PI / 180), MKMAX = 8000, BASIN_BOX = [-208, -60, -70, 57];
   // Atlantic side (Gulf of Mexico, Caribbean), painted over so Pacific colour never smears across the isthmus; it runs over land, which is drawn on top.
   const ATL = new Path2D(); [[-100, 62], [-100, 19.5], [-96.5, 18.5], [-94.5, 17], [-91.5, 16], [-89, 14.7], [-87.3, 13.9], [-86.2, 12.5], [-85.4, 11.3], [-84.3, 10.3], [-83.4, 9.6],
@@ -1245,7 +1245,7 @@ if (typeof window !== 'undefined') {
     if (!mp.R) return `<h2 class="sec">${esc(M.title)}</h2><div class="card"><p class="note">${esc(mp.err ? M.noData : L.loading)}</p></div>`;
     const days = [...new Set(mp.times.map(x => x.slice(0, 10)))], u = new Date(mp.R.m.updated.replace('Z', ':00Z'));
     const upd = isNaN(u) ? '' : `${new Intl.DateTimeFormat(st.lang, { timeZone: 'America/Costa_Rica', weekday: 'short' }).format(u)} ${t12(+new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Costa_Rica', hour: '2-digit', hourCycle: 'h23' }).format(u) * 60 + u.getUTCMinutes())}`;
-    const per = st.map.layer === 'p', ticks = per ? [6, 9, 12, 15, 18, 20] : st.units === 'm' ? [0, 1, 2, 3, 4] : [0, 3, 6, 9, 12, 15];
+    const per = st.map.layer === 'p', ticks = per ? [6, 9, 12, 15, 18, 20] : st.units === 'm' ? [0, 1, 2, 3, 4] : [0, 2, 4, 6, 8, 10, 15];
     const tpos = v => Math.min(100, (per ? (v - 6) / 14 * 15 : st.units === 'm' ? v * FT : v) / 15 * 100).toFixed(1);
     const grad = MPAL.map(([v, c]) => `rgb(${c.join(',')}) ${(v / 15 * 100).toFixed(0)}%`).join(',');
     return `<h2 class="sec">${esc(M.title)}</h2>
