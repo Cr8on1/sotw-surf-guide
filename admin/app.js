@@ -876,7 +876,7 @@ if (typeof window !== 'undefined') {
     const w = bestWindows(spot, d, day), lt = light(spot, d, day), allT = spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95;
     return `<div class="seg tdays">${tabs.map(([o, lab]) => `<button data-tday="${o}" aria-pressed="${o === off}">${esc(lab)}</button>`).join('')}</div>
       ${tideSVG(d, day, spot)}
-      <div class="tkey">${allT ? '' : `<span><i style="background:var(--r4);opacity:.45"></i>${esc(L.keyBest)}</span>`}<span><i class="kn"></i>${esc(L.keyDark)}</span><span><i class="kw"></i>${esc(L.keyTw)}</span></div>
+      <div class="tkey">${allT ? '' : `<span><i style="background:var(--r4);opacity:.45"></i>${esc(L.keyBest)}</span>`}<span><i class="kn"></i>${esc(L.keyDark)}</span></div>
       ${w == null ? '' : `<p class="besttide"><b>${esc(L.bestToday)} (${esc(tideWords(spot))}):</b> ${w.length ? w.map(([a, b]) => `${fmtH(a)}–${fmtH(b)}`).join(', ') + (allT ? '' : ` · <span class="note">${esc(L.bestNote)}</span>`) : esc(L.noneToday)}</p>`}
       ${lt ? `<div class="sun4"><span><b>${esc(L.firstLight)}</b>${fmtH(lt.fl)}</span><span><b>${esc(L.sunrise)}</b>${fmtH(lt.sr)}</span><span><b>${esc(L.sunset)}</b>${fmtH(lt.ss)}</span><span><b>${esc(L.lastLight)}</b>${fmtH(lt.ll)}</span></div>` : ''}`;
   }
@@ -890,7 +890,7 @@ if (typeof window !== 'undefined') {
     const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === day);
     const lt = spot && light(spot, d, day), band = (a, b, c) => b > a ? `<rect class="${c}" x="${x(a).toFixed(1)}" y="0" width="${(x(b) - x(a)).toFixed(1)}" height="${H - 10}"/>` : ''; // c: tn = night, tw = twilight (shades in index.html: dark at night in light and dark mode)
     return `<svg viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="${esc(t().tideToday)}">
-      ${lt ? band(0, lt.fl, 'tn') + band(lt.fl, lt.sr, 'tw') + band(lt.ss, lt.ll, 'tw') + band(lt.ll, 23, 'tn') : ''}
+      ${lt ? band(0, lt.fl, 'tn') + band(lt.ll, 23, 'tn') : ''}
       ${spot && !(spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95) ? (bestWindows(spot, d, day) || []).map(([a, b]) => `<rect x="${x(a).toFixed(1)}" y="0" width="${(x(b) - x(a)).toFixed(1)}" height="${H - 10}" fill="var(--r4)" opacity=".22"/>`).join('') : ''}
       <polygon points="${x(idx[0][0].hr)},${H - 10} ${pts} ${x(idx[idx.length - 1][0].hr)},${H - 10}" fill="${C.tide}" fill-opacity=".18"/>
       <polyline points="${pts}" fill="none" stroke="${C.tide}" stroke-width="2.5"/>
