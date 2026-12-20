@@ -1,4 +1,4 @@
-const V = 'sotw-admin-d52c8b549a';
+const V = 'sotw-admin-1246d3fd1a';
 const SHELL = ['./', 'index.html', 'app.js', 'theme.js', 'theme.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'fonts/amatic-sc-700.woff2', 'fonts/josefin-slab-400.woff2', 'fonts/josefin-slab-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Only this app's old caches go: other apps on the same site (the other brand, the owner app) keep theirs.

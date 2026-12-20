@@ -606,6 +606,11 @@ if (typeof window !== 'undefined') {
       ${b.warn ? `<div class="warn">${esc(L.warn[b.warn])}</div>` : ''}</div>`;
   }
 
+  // Tide heights: the model gives sea level around its own mean; TIDE_DATUM lifts it to the local tide-table zero (chart datum),
+  // so highs read like Surfline and the tide tables (Jacó highs about 2.3–2.6 m). Checked against Jacó tables, Dec 2026: offset 0.89–0.97 m.
+  const TIDE_DATUM = 0.92;
+  const tH = v => v == null ? '' : st.units === 'm' ? `${(v + TIDE_DATUM).toFixed(1)} m` : `${((v + TIDE_DATUM) * FT).toFixed(1)} ft`;
+  const exLab = (d, e, L = t()) => `${e.hi ? L.high : L.low} ${exTime(d, e)} · ${tH(e.v)}`;
   const exTime = (d, e) => { const f = Math.floor(e.i), h = d.hours[f]; if (!h) return hm(e.t); const mins = h.hr * 60 + Math.round((e.i - f) * 60); return t12(mins); };
   function altSpot(spot) {
     let best = null, bd = 1e9;
@@ -627,7 +632,7 @@ if (typeof window !== 'undefined') {
   }
   const lvlTag = s => st.level < (s.lvl || 0) ? `<span class="lvltag">${esc(t().lvlTag[Math.min(s.lvl, 2)])}</span>` : '';
 
-  function nextTide(d, i) { const e = d.ex.find(x => x.i > i); return e ? `${e.hi ? t().high : t().low} ${exTime(d, e)}` : '–'; }
+  function nextTide(d, i) { const e = d.ex.find(x => x.i > i); return e ? `${exLab(d, e)}` : '–'; }
 
   // UV: the day's peak from the forecast, with the usual WHO bands.
   const uvTxt = (d, day) => { const k = d.sun?.uv_index_max ? d.sun.time.indexOf(day) : -1; let u = k >= 0 ? d.sun.uv_index_max[k] : null;
@@ -703,7 +708,7 @@ if (typeof window !== 'undefined') {
   }
   function dayPanel(spot, d, dd, h, hs, sess) {
     const L = t(), airs = hs.map(x => x.air).filter(x => x != null), airHi = airs.length ? Math.max(...airs) : null;
-    const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === dd).map(e => `${e.hi ? L.high : L.low} ${exTime(d, e)}`).join(' · ');
+    const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === dd).map(e => `${exLab(d, e, L)}`).join(' · ');
     const top = sess ? `<div class="dtop"><b>${esc(L.sessT)}</b></div>${sess.map(x => `<div class="dtop sess"><span>${esc(sRange(x))} · <span class="num">${ht(x.best.s.lo, x.best.s.hi)} ${hu()}</span></span> ${chip(x.r)}</div>`).join('')}`
       : `<div class="dtop"><b>${esc(L.bestAt)} ${t12(h.hr * 60, true)} · <span class="num">${ht(h.s.lo, h.s.hi)} ${hu()}</span></b> ${chip(h.r)}</div>`;
     return `<div class="dpanel">${top}
@@ -896,7 +901,7 @@ if (typeof window !== 'undefined') {
       ${spot && !(spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95) ? (bestWindows(spot, d, day) || []).map(([a, b]) => `<rect x="${x(a).toFixed(1)}" y="0" width="${(x(b) - x(a)).toFixed(1)}" height="${H - 10}" fill="var(--r4)" opacity=".22"/>`).join('') : ''}
       <polygon points="${x(idx[0][0].hr)},${H - 10} ${pts} ${x(idx[idx.length - 1][0].hr)},${H - 10}" fill="${C.tide}" fill-opacity=".18"/>
       <polyline points="${pts}" fill="none" stroke="${C.tide}" stroke-width="2.5"/>
-      ${ex.map(e => { const f = Math.floor(e.i), xx = clampX(x(d.hours[f].hr + e.i - f)), yy = y(e.v); return `<circle cx="${xx}" cy="${yy}" r="3.5" fill="${C.tide}"/><text x="${Math.min(W - 44, Math.max(44, xx))}" y="${e.hi ? Math.max(12, yy - 8) : yy + 16}" text-anchor="middle" font-size="12" fill="currentColor">${esc((e.hi ? t().high : t().low) + ' ' + exTime(d, e))}</text>`; }).join('')}
+      ${ex.map(e => { const f = Math.floor(e.i), xx = clampX(x(d.hours[f].hr + e.i - f)), yy = y(e.v); return `<circle cx="${xx}" cy="${yy}" r="3.5" fill="${C.tide}"/><text x="${Math.min(W - 66, Math.max(66, xx))}" y="${e.hi ? Math.max(12, yy - 8) : yy + 16}" text-anchor="middle" font-size="12" fill="currentColor">${esc(exLab(d, e))}</text>`; }).join('')}
       ${ni ? `<line x1="${x(ni[0].hr)}" x2="${x(ni[0].hr)}" y1="8" y2="${H - 10}" stroke="${C.now}" stroke-width="2"/>` : ''}
       ${[0, 6, 12, 18].map(hh => `<text x="${x(hh)}" y="${H + 6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${t12(hh * 60, true)}</text>`).join('')}
     </svg>`;
