@@ -49,7 +49,7 @@ const VSG = (() => {
     { id:'herradura', lvl:2, n:'Herradura · La Isla', aka:'Herradura, The Island', r:'c', lat:9.6351, lon:-84.6616, swell:225, win:60, off:60, tide:[0,.5], min:5, max:12, k:.9, pow:1, type:'reef',
       en:'Left over rocky reef with sand near the island; needs 5–6 ft of W–SW swell to start working. Low to mid tide. Access by boat or a hard 40-minute walk.',
       es:'Izquierda sobre arrecife rocoso con arena cerca de la isla; necesita 5–6 pies de swell del O–SO para empezar. Marea baja a media. Acceso en bote o caminando 40 minutos duros.' },
-    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], tideOnly:1, per:[9,12,16], epic:3, min:2, max:7, k:.85, pow:0, type:'beach',
+    { id:'jaco', lvl:0, n:'Jacó', r:'c', lat:9.5986, lon:-84.6216, swell:202, win:100, off:45, tide:[.9,1], tideOnly:1, hiMin:[2.5,2.25], per:[9,12,16], epic:3, min:2, max:7, k:.85, pow:0, type:'beach',
       en:'Sheltered bay, so it runs smaller than Hermosa on south swells. The north end breaks bigger; the south end is mellower.',
       es:'Bahía protegida: con swell del sur rompe más pequeño que Hermosa. El lado norte rompe más grande; el sur es más tranquilo.',
       cams:[['Tortuga Surf Camp (LocalView)','https://localview.live/en/merchant/tortuga-surf-camp'],['Club del Mar (LocalView)','https://localview.live/en/merchant/club-del-mar-resort-condos']] },
@@ -222,6 +222,9 @@ const VSG = (() => {
     return d <= 45 ? 'off' : d <= 80 ? 'xoff' : d <= 110 ? 'cross' : d <= 145 ? 'xon' : 'on';
   }
 
+  // Tide heights: the model gives sea level around its own mean; TIDE_DATUM lifts it to the local tide-table zero (chart datum),
+  // so highs read like Surfline and the tide tables (Jacó highs about 2.3–2.6 m). Checked against Jacó tables, Dec 2026: offset 0.89–0.97 m.
+  const TIDE_DATUM = 0.92;
   function tides(times, sea) {
     const ex = [];
     for (let i = 1; i < sea.length - 1; i++) {
@@ -238,9 +241,9 @@ const VSG = (() => {
     if (sea[i] == null || !ex.length) return null;
     let p = null, n = null;
     for (const e of ex) { if (e.i <= i) p = e; else { n = e; break; } }
-    if (!p || !n) { const e = p || n; return { pos: e.hi ? 0.9 : 0.1, rising: !!(n && n.hi) }; }
+    if (!p || !n) { const e = p || n; return { pos: e.hi ? 0.9 : 0.1, rising: !!(n && n.hi), hh: e.hi ? e.v + TIDE_DATUM : null }; }
     const lo = Math.min(p.v, n.v), hi = Math.max(p.v, n.v);
-    return { pos: hi > lo ? clamp((sea[i] - lo) / (hi - lo), 0, 1) : 0.5, rising: n.hi };
+    return { pos: hi > lo ? clamp((sea[i] - lo) / (hi - lo), 0, 1) : 0.5, rising: n.hi, hh: (p.hi ? p : n).v + TIDE_DATUM }; // hh: height of this cycle's high (m, tide-table datum)
   }
 
   // Returns the rating class (0 Flat … 4 Epic). With full = true, returns [class, score]: the score is the
@@ -267,6 +270,9 @@ const VSG = (() => {
     let out = r < 2 ? 1 : r < 3.5 ? 2 : r < 4.5 ? 3 : 4; // 1 Poor, 2 Fair, 3 Good, 4 Epic (0 = Flat, above)
     if (f < spot.min) out = Math.min(out, 2); // under the break's working size: never better than Fair
     if (spot.epic ? f < spot.epic : pos < EPIC_POS) out = Math.min(out, 3); // Epic needs real size for the break (spot.epic ft where set)
+    // hiMin = [full, low] m (Jacó, Creighton): the bay needs a full high tide to fill in. A high under full (2.5 m) can't be Epic;
+    // a really low high (under 2.25 m, around 2 m) hits the shallow bank and closes out: Fair at best.
+    if (spot.hiMin && tide?.hh != null) out = Math.min(out, tide.hh < spot.hiMin[1] ? 2 : tide.hh < spot.hiMin[0] ? 3 : 4);
     // Tide first (Creighton): off the break's tide it can't rate well, whatever the wind or swell.
     // Near the band (tide on its way in or out) at most Fair; well away from it, Poor.
     // tideOnly breaks (Jacó): outside the best-tide band it's Poor, full stop.
@@ -426,12 +432,12 @@ const VSG = (() => {
     return { hourly: { time, swell_wave_height: sh, swell_wave_period: sp, swell_wave_direction: sd } };
   }
 
-  return { RAIN_MM, rainSeason, cap, fit, power, twilightMin, buildLong, swellEvents, sampleLong, SPOTS, REGIONS, BOARDS, T, angDiff, breaker, exposure, surf, windState, tides, tideAt, rating, board, build, sample, FT };
+  return { RAIN_MM, rainSeason, cap, fit, power, twilightMin, buildLong, swellEvents, sampleLong, SPOTS, REGIONS, BOARDS, T, angDiff, breaker, exposure, surf, windState, tides, tideAt, rating, board, build, sample, FT, TIDE_DATUM };
 })();
 
 if (typeof window !== 'undefined') {
   if (!(window.THEME || {}).preview && window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
-  const { SPOTS, REGIONS, BOARDS, T, build, board, sample, sampleLong, FT, fit, twilightMin, buildLong, swellEvents } = VSG;
+  const { SPOTS, REGIONS, BOARDS, T, build, board, sample, sampleLong, FT, fit, twilightMin, buildLong, swellEvents, TIDE_DATUM } = VSG;
   const TH = window.THEME || {}, C = Object.assign({ accent: '#e6237a', tide: '#1f4fd1', now: '#e6237a' }, TH.colors || {});
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -606,9 +612,6 @@ if (typeof window !== 'undefined') {
       ${b.warn ? `<div class="warn">${esc(L.warn[b.warn])}</div>` : ''}</div>`;
   }
 
-  // Tide heights: the model gives sea level around its own mean; TIDE_DATUM lifts it to the local tide-table zero (chart datum),
-  // so highs read like Surfline and the tide tables (Jacó highs about 2.3–2.6 m). Checked against Jacó tables, Dec 2026: offset 0.89–0.97 m.
-  const TIDE_DATUM = 0.92;
   const tH = v => v == null ? '' : st.units === 'm' ? `${(v + TIDE_DATUM).toFixed(1)} m` : `${((v + TIDE_DATUM) * FT).toFixed(1)} ft`;
   const exLab = (d, e, L = t()) => `${e.hi ? L.high : L.low} ${exTime(d, e)} · ${tH(e.v)}`;
   const exTime = (d, e) => { const f = Math.floor(e.i), h = d.hours[f]; if (!h) return hm(e.t); const mins = h.hr * 60 + Math.round((e.i - f) * 60); return t12(mins); };
