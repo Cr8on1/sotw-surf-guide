@@ -51,3 +51,4 @@ window.THEME = {
  "mapBase": "https://cr8on1.github.io/surf-map/",
  "share": "https://cr8on1.github.io/sotw-surf-guide/"
 };
+// sotw-6e5068f6fd
