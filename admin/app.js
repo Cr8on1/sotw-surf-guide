@@ -137,7 +137,7 @@ const VSG = (() => {
       fYouT:'Check your connection', fYou:'The surf report can’t load. Check your Wi-Fi or mobile data, then try again.', fUsT:'It’s us, not you', fUs:'The surf report is having trouble on our end. Your connection looks fine. Try again in a little while. On shared Wi-Fi? Switching to mobile data can help.', fOld:'Showing the last report from',
       mvT:'We’re moving!', mvB:'The app has a new home. Tap below to switch in the next 2 weeks. Your boards and favorite breaks come with you.', mvIos:'On iPhone: open the new app in Safari and add it to your Home Screen. If your boards don’t show up there, just add them again.', mvGo:'Go to the new app',
       cmT:'One last step: add the new app to your phone', cmB:'Your boards and favorite breaks came with you. Your old icon still opens the old app, so put this one on your phone:', cmX:'Close',
-      cmAnd:['Tap ⋮ at the top right of the screen.', 'If you see “Open in Chrome”, tap it, then tap ⋮ again.', 'Tap “Install app” or “Add to Home screen”.', 'Delete the old icon and use the new one.'], dlT:'You’re all set!', dlB:'This is the new app. You can delete the old one from your phone now.', cmBtn:'Add to my phone', cmDel:'Then delete the old icon and use the new one.', cmSaf:'See a compass icon? Tap it first to open this page in Safari.', mvAfter:'Next, we’ll show you how to add it to your phone.', loading:'Loading forecast…',
+      cmAnd:['Tap ⋮ at the top right of the screen.', 'If you see “Open in Chrome”, tap it, then tap ⋮ again.', 'Tap “Install app” or “Add to Home screen”.', 'Delete the old icon and use the new one.'], dlT:'You’re all set!', dlB:'This is the new app. You can delete the old one from your phone now.', cmBtn:'Add to my phone', cmDel:'Then delete the old icon and use the new one.', cmSaf:'See a compass icon? Tap it first to open this page in Safari.', cmLostA:'Can’t find ⋮? Copy the link, open Chrome, and paste it at the top.', cmLostI:'Can’t find these buttons? Copy the link, open Safari, and paste it at the top.', mvAfter:'Next, we’ll show you how to add it to your phone.', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
       tipIos:'Put it on your Home Screen and it opens like a normal app. No App Store, nothing to pay.',
@@ -179,7 +179,7 @@ const VSG = (() => {
       fYouT:'Revisá tu conexión', fYou:'No se puede cargar el reporte de surf. Revisá tu Wi-Fi o tus datos móviles e intentá de nuevo.', fUsT:'Somos nosotros, no vos', fUs:'El reporte de surf tiene un problema de nuestro lado. Tu conexión parece estar bien. Intentá de nuevo en un rato. ¿Estás en un Wi-Fi compartido? Cambiar a datos móviles puede ayudar.', fOld:'Mostrando el último reporte, del',
       mvT:'¡Nos mudamos!', mvB:'La app tiene nueva dirección. Tocá abajo para cambiarte en las próximas 2 semanas. Tus tablas y playas favoritas van con vos.', mvIos:'En iPhone: abrí la nueva app en Safari y agregala a tu pantalla de inicio. Si tus tablas no aparecen ahí, agregalas de nuevo.', mvGo:'Ir a la nueva app',
       cmT:'Último paso: agregá la nueva app a tu teléfono', cmB:'Tus tablas y playas favoritas vinieron con vos. Tu ícono viejo sigue abriendo la app vieja, así que poné esta en tu teléfono:', cmX:'Cerrar',
-      cmAnd:['Tocá ⋮ arriba a la derecha de la pantalla.', 'Si ves “Abrir en Chrome”, tocalo y después tocá ⋮ otra vez.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.', 'Borrá el ícono viejo y usá el nuevo.'], dlT:'¡Listo!', dlB:'Esta es la nueva app. Ya podés borrar la vieja de tu teléfono.', cmBtn:'Agregar a mi teléfono', cmDel:'Después borrá el ícono viejo y usá el nuevo.', cmSaf:'¿Ves un ícono de brújula? Tocalo primero para abrir esta página en Safari.', mvAfter:'Después te mostramos cómo agregarla a tu teléfono.', loading:'Cargando pronóstico…',
+      cmAnd:['Tocá ⋮ arriba a la derecha de la pantalla.', 'Si ves “Abrir en Chrome”, tocalo y después tocá ⋮ otra vez.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.', 'Borrá el ícono viejo y usá el nuevo.'], dlT:'¡Listo!', dlB:'Esta es la nueva app. Ya podés borrar la vieja de tu teléfono.', cmBtn:'Agregar a mi teléfono', cmDel:'Después borrá el ícono viejo y usá el nuevo.', cmSaf:'¿Ves un ícono de brújula? Tocalo primero para abrir esta página en Safari.', cmLostA:'¿No encontrás ⋮? Copiá el enlace, abrí Chrome y pegalo arriba.', cmLostI:'¿No encontrás estos botones? Copiá el enlace, abrí Safari y pegalo arriba.', mvAfter:'Después te mostramos cómo agregarla a tu teléfono.', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
       tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
       tipIos:'Ponela en tu pantalla de inicio y se abre como cualquier app. Sin App Store y sin pagar nada.',
@@ -466,7 +466,13 @@ if (typeof window !== 'undefined') {
   const MOVE = TH.movedTo && !TH.admin && !TH.preview && /\.github\.io$/i.test(location.hostname) ? TH.movedTo : '';
   const packSetup = () => { const o = {}; for (const k of ['lang', 'units', 'favs', 'level', 'quiver']) { const v = store.get(k, null); if (v != null) o[k] = v; }
     let r = ''; for (const b of new TextEncoder().encode(JSON.stringify(o))) r += String.fromCharCode(b); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  const setupIn = (location.hash.match(/^#m=([\w-]{1,6000})$/) || [])[1];
+  // #m= is a tap on the old app's button; #i= is the same settings kept as an iPhone icon's start page.
+  const setupIn = (location.hash.match(/^#[mi]=([\w-]{1,6000})$/) || [])[1];
+  // Just arrived by that button: always show how to add this app to the phone, even if the note was closed before or the
+  // phone reports "installed" (a page opened from an installed app can inherit that).
+  const ss = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: k => { try { sessionStorage.setItem(k, '1'); } catch {} } };
+  const tapped = !TH.admin && /^#m=/.test(location.hash); if (tapped) { ss.set('arrived'); store.set('cameOff', false); }
+  const arrived = tapped || !!ss.get('arrived');
   (() => {
     if (!setupIn || TH.admin) return;
     if (!store.get('came', false)) {
@@ -481,11 +487,11 @@ if (typeof window !== 'undefined') {
     }
     // An iPhone's home-screen app doesn't share Safari's storage. Without a manifest, iPhone saves this exact address
     // (settings included) as the icon's start page, so the installed app takes them in on its first launch.
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) document.querySelector('link[rel="manifest"]')?.remove();
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && (tapped || !navigator.standalone)) { document.querySelector('link[rel="manifest"]')?.remove(); history.replaceState(null, '', location.pathname + '#i=' + setupIn); }
     else history.replaceState(null, '', location.pathname);
   })();
   const st = {
-    fail: null, lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
+    load0: false, cmCopied: false, fail: null, lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
     units: store.get('units', 'ft'), favs: store.get('favs', ['jaco', 'hermosa', 'hermosasur']), level: store.get('level', 2), quiver: store.get('quiver', []),
     ropen: store.get('ropen', []), tday: 0, data: null, demo: false, stamp: null, offline: false, promo: null, err: null, msg: null, busy: false, rmArm: false,
   };
@@ -619,7 +625,7 @@ if (typeof window !== 'undefined') {
     if (!force && c && Date.now() - c.at < 45 * 60e3) { st.data = process(c.raw); st.stamp = c.at; render(); return; }
     // Older saved forecast: show it straight away, then swap in the fresh one when it arrives.
     if (!st.data && c) { st.data = process(c.raw); st.stamp = c.at; render(); }
-    if (!st.data) { if (st.fail) render(); else $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
+    if (!st.data) { if (st.fail) render(); else { st.load0 = true; render(); } }
     try {
       const raw = await fetchLive();
       fcSet({ at: Date.now(), raw });
@@ -867,19 +873,19 @@ if (typeof window !== 'undefined') {
   }
   function moveCard() {
     const L = t(); if (!MOVE) return '';
-    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p><p class="note">${esc(isIOS() ? L.mvIos : L.mvAfter)}</p><a class="btn pri" id="mvgo" href="${esc(MOVE + '#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
+    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p><p class="note">${esc(isIOS() ? L.mvIos : L.mvAfter)}</p><a class="btn pri" id="mvgo" href="${esc(MOVE + 'move/#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
   }
   // Landing from the old app: the phone can't swap the old icon by itself, so walk people through adding this one.
-  const cameOn = () => store.get('came', false) && !store.get('cameOff', false) && !installed() && (isIOS() || isAndroid());
+  const cameOn = () => !store.get('cameOff', false) && (arrived || (store.get('came', false) && !installed() && (isIOS() || isAndroid())));
   function cameCard() {
     const L = t();
     // First opens from the new icon: the moment to delete the old one.
-    if (store.get('came', false) && installed() && !store.get('delOff', false)) return `<div class="card tip came"><div class="tiph"><b>${esc(L.dlT)}</b><button class="tipx" id="delx" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.dlB)}</p></div>`;
+    if (!arrived && store.get('came', false) && installed() && !store.get('delOff', false)) return `<div class="card tip came"><div class="tiph"><b>${esc(L.dlT)}</b><button class="tipx" id="delx" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.dlB)}</p></div>`;
     if (!cameOn()) return '';
     const how = isIOS() ? `<p class="note">${esc(L.cmSaf)}</p>${iosSteps()}<p>${esc(L.cmDel)}</p>`
       : installEvt ? `<button class="btn pri" id="inst">${esc(L.cmBtn)}</button><p>${esc(L.cmDel)}</p>`
       : `<ol class="isteps">${L.cmAnd.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
-    return `<div class="card tip came"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p>${how}</div>`;
+    return `<div class="card tip came"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p>${how}<p class="note">${esc(isIOS() ? L.cmLostI : L.cmLostA)}</p><button class="btn" id="cmcopy">${esc(st.cmCopied ? L.shCopied : L.shCopy)}</button></div>`;
   }
   // No report to show: say whose side the problem is on, with no numbers at all (never sample ones).
   function vFail() {
@@ -1391,14 +1397,14 @@ if (typeof window !== 'undefined') {
     const demo = $('#demo'), old = st.fail && st.data;
     demo.style.display = st.demo || old ? 'block' : 'none';
     demo.innerHTML = old ? `<b>${esc(st.fail === 'you' ? L.fYouT : L.fUsT)}.</b> ${esc(L.fOld)} ${esc(stampTxt())} <button class="btn" id="again" ${st.trying ? 'disabled' : ''}>${esc(st.trying ? L.loading : L.retry)}</button>` : esc(L.demo);
-    const route = /^#m=/.test(location.hash) ? 'spots' : (location.hash || '#spots').slice(1);
+    const route = /^#[mi]=/.test(location.hash) ? 'spots' : (location.hash || '#spots').slice(1);
     const tab = route.startsWith('spot') ? 'spots' : route;
     if (route !== 'map' && st.map.play) mapPlay(false);
     ['spots', 'map', 'quiver', 'news'].forEach(k => { const a = $('#t-' + k); if (k === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (route === 'map') { $('#view').innerHTML = vMap(); mapAfter(); }
     else if (route === 'quiver') $('#view').innerHTML = vQuiver();
     else if (route === 'news') $('#view').innerHTML = vNews();
-    else if (!st.data) { if (st.fail) $('#view').innerHTML = vFail(); }
+    else if (!st.data) { if (st.fail) $('#view').innerHTML = vFail(); else if (st.load0) $('#view').innerHTML = `${moveCard()}${cameCard()}<p class="note">${esc(L.loading)}</p>`; }
     else $('#view').innerHTML = route.startsWith('spot-') ? vSpot(route.slice(5)) : vSpots();
   }
 
@@ -1419,6 +1425,7 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.day != null && b.closest('#daysbox')) { st.dopen = st.dopen === b.dataset.day ? null : b.dataset.day; const id = location.hash.slice(6), sp = SPOTS.find(x => x.id === id); if (sp && st.data[id]) $('#daysbox').innerHTML = daysBlock(sp, st.data[id]); }
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (b.id === 'cmcopy') { const u = TH.share || location.origin + '/'; navigator.clipboard?.writeText(u).then(() => { st.cmCopied = true; b.textContent = t().shCopied; }, () => prompt(t().shCopy, u)); }
     else if (b.id === 'delx') { store.set('delOff', true); render(); }
     else if (b.id === 'camex') { store.set('cameOff', true); render(); }
     else if (b.id === 'again') { load(true); }
@@ -1480,4 +1487,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-admin-ebde3ac5d1
+// sotw-admin-3b5e05afb5
