@@ -136,7 +136,8 @@ const VSG = (() => {
       demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.',
       fYouT:'Check your connection', fYou:'The surf report can’t load. Check your Wi-Fi or mobile data, then try again.', fUsT:'It’s us, not you', fUs:'The surf report is having trouble on our end. Your connection looks fine. Try again in a little while. On shared Wi-Fi? Switching to mobile data can help.', fOld:'Showing the last report from',
       mvT:'We’re moving!', mvB:'The app has a new home. Tap below to switch in the next 2 weeks. Your boards and favorite breaks come with you.', mvIos:'On iPhone: open the new app in Safari and add it to your Home Screen. If your boards don’t show up there, just add them again.', mvGo:'Go to the new app',
-      cmT:'Welcome to the new home', cmB:'Your boards and favorite breaks came with you. Add this app to your phone, then delete the old icon.', cmX:'Close', loading:'Loading forecast…',
+      cmT:'One last step: add the new app to your phone', cmB:'Your boards and favorite breaks came with you. Your old icon still opens the old app, so put this one on your phone:', cmX:'Close',
+      cmAnd:['Tap ⋮ at the top right of the screen.', 'If you see “Open in Chrome”, tap it, then tap ⋮ again.', 'Tap “Install app” or “Add to Home screen”.', 'Delete the old icon and use the new one.'], dlT:'You’re all set!', dlB:'This is the new app. You can delete the old one from your phone now.', cmBtn:'Add to my phone', cmDel:'Then delete the old icon and use the new one.', cmSaf:'See a compass icon? Tap it first to open this page in Safari.', mvAfter:'Next, we’ll show you how to add it to your phone.', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
       tipIos:'Put it on your Home Screen and it opens like a normal app. No App Store, nothing to pay.',
@@ -177,7 +178,8 @@ const VSG = (() => {
       demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.',
       fYouT:'Revisá tu conexión', fYou:'No se puede cargar el reporte de surf. Revisá tu Wi-Fi o tus datos móviles e intentá de nuevo.', fUsT:'Somos nosotros, no vos', fUs:'El reporte de surf tiene un problema de nuestro lado. Tu conexión parece estar bien. Intentá de nuevo en un rato. ¿Estás en un Wi-Fi compartido? Cambiar a datos móviles puede ayudar.', fOld:'Mostrando el último reporte, del',
       mvT:'¡Nos mudamos!', mvB:'La app tiene nueva dirección. Tocá abajo para cambiarte en las próximas 2 semanas. Tus tablas y playas favoritas van con vos.', mvIos:'En iPhone: abrí la nueva app en Safari y agregala a tu pantalla de inicio. Si tus tablas no aparecen ahí, agregalas de nuevo.', mvGo:'Ir a la nueva app',
-      cmT:'Bienvenido a la nueva dirección', cmB:'Tus tablas y playas favoritas vinieron con vos. Agregá esta app a tu teléfono y después borrá el ícono viejo.', cmX:'Cerrar', loading:'Cargando pronóstico…',
+      cmT:'Último paso: agregá la nueva app a tu teléfono', cmB:'Tus tablas y playas favoritas vinieron con vos. Tu ícono viejo sigue abriendo la app vieja, así que poné esta en tu teléfono:', cmX:'Cerrar',
+      cmAnd:['Tocá ⋮ arriba a la derecha de la pantalla.', 'Si ves “Abrir en Chrome”, tocalo y después tocá ⋮ otra vez.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.', 'Borrá el ícono viejo y usá el nuevo.'], dlT:'¡Listo!', dlB:'Esta es la nueva app. Ya podés borrar la vieja de tu teléfono.', cmBtn:'Agregar a mi teléfono', cmDel:'Después borrá el ícono viejo y usá el nuevo.', cmSaf:'¿Ves un ícono de brújula? Tocalo primero para abrir esta página en Safari.', mvAfter:'Después te mostramos cómo agregarla a tu teléfono.', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
       tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
       tipIos:'Ponela en tu pantalla de inicio y se abre como cualquier app. Sin App Store y sin pagar nada.',
@@ -865,20 +867,28 @@ if (typeof window !== 'undefined') {
   }
   function moveCard() {
     const L = t(); if (!MOVE) return '';
-    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p>${isIOS() ? `<p class="note">${esc(L.mvIos)}</p>` : ''}<a class="btn pri" id="mvgo" href="${esc(MOVE + '#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
+    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p><p class="note">${esc(isIOS() ? L.mvIos : L.mvAfter)}</p><a class="btn pri" id="mvgo" href="${esc(MOVE + '#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
   }
+  // Landing from the old app: the phone can't swap the old icon by itself, so walk people through adding this one.
+  const cameOn = () => store.get('came', false) && !store.get('cameOff', false) && !installed() && (isIOS() || isAndroid());
   function cameCard() {
-    const L = t(); if (!store.get('came', false) || store.get('cameOff', false)) return '';
-    return `<div class="card tip"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p></div>`;
+    const L = t();
+    // First opens from the new icon: the moment to delete the old one.
+    if (store.get('came', false) && installed() && !store.get('delOff', false)) return `<div class="card tip came"><div class="tiph"><b>${esc(L.dlT)}</b><button class="tipx" id="delx" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.dlB)}</p></div>`;
+    if (!cameOn()) return '';
+    const how = isIOS() ? `<p class="note">${esc(L.cmSaf)}</p>${iosSteps()}<p>${esc(L.cmDel)}</p>`
+      : installEvt ? `<button class="btn pri" id="inst">${esc(L.cmBtn)}</button><p>${esc(L.cmDel)}</p>`
+      : `<ol class="isteps">${L.cmAnd.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
+    return `<div class="card tip came"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p>${how}</div>`;
   }
   // No report to show: say whose side the problem is on, with no numbers at all (never sample ones).
   function vFail() {
     const L = t(), you = st.fail === 'you';
-    return `${moveCard()}<div class="card fail" role="alert"><h3>${esc(you ? L.fYouT : L.fUsT)}</h3><p>${esc(you ? L.fYou : L.fUs)}</p><button class="btn pri" id="again" ${st.trying ? 'disabled' : ''}>${esc(st.trying ? L.loading : L.retry)}</button></div>`;
+    return `${moveCard()}${cameCard()}<div class="card fail" role="alert"><h3>${esc(you ? L.fYouT : L.fUsT)}</h3><p>${esc(you ? L.fYou : L.fUs)}</p><button class="btn pri" id="again" ${st.trying ? 'disabled' : ''}>${esc(st.trying ? L.loading : L.retry)}</button></div>`;
   }
   function vSpots() {
     const L = t(), D = st.data;
-    let h = moveCard() + cameCard() + (MOVE ? '' : installTip());
+    let h = moveCard() + cameCard() + (MOVE || cameOn() ? '' : installTip());
     h += swellAlert(true);
     if (st.promo) h += `<a href="#news" style="text-decoration:none;color:inherit;display:block;margin-bottom:16px">${promoCard(st.promo, true)}</a>`;
     const favs = SPOTS.filter(s => st.favs.includes(s.id) && D[s.id]);
@@ -1409,6 +1419,7 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.day != null && b.closest('#daysbox')) { st.dopen = st.dopen === b.dataset.day ? null : b.dataset.day; const id = location.hash.slice(6), sp = SPOTS.find(x => x.id === id); if (sp && st.data[id]) $('#daysbox').innerHTML = daysBlock(sp, st.data[id]); }
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (b.id === 'delx') { store.set('delOff', true); render(); }
     else if (b.id === 'camex') { store.set('cameOff', true); render(); }
     else if (b.id === 'again') { load(true); }
     else if (b.id === 'tipx') { store.set('tipOff', true); render(); }
@@ -1469,4 +1480,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-01d6ba9601
+// sotw-9a9a051b34
