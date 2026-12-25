@@ -1023,7 +1023,8 @@ if (typeof window !== 'undefined') {
       ${TH.preview ? '' : `<p><button class="btn" type="button" id="chkey" style="min-height:36px;font-size:13px">${esc(A.changeKey)}</button></p>`}`;
   }
   // The promo lives in its own small data repo (TH.promoSrc.repo), never the app's repo, so the owner's key
-  // can only change promo text and can't alter the app itself. The owner is read from the <owner>.github.io address.
+  // can only change promo text and can't alter the app itself. On <owner>.github.io the owner is read from the address;
+  // anywhere else (Cloudflare) it comes from the theme (TH.gh, set by build.py from theme.json gh_owner).
   function ghTarget() {
     const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), src = TH.promoSrc || {};
     if (m && src.repo) return { owner: m[1], repo: src.repo, file: src.file || 'promo.json' };
@@ -1060,11 +1061,11 @@ if (typeof window !== 'undefined') {
   // ---------- render + events ----------
   let installEvt = null;
   // ---------- swell map ----------
-  // Data comes from the surf-map repo on the same site. A GitHub Action pulls Open-Meteo Marine (primary swell) every 6 hours:
+  // Data comes from the surf-map repo (MAP_BASE). A GitHub Action pulls Open-Meteo Marine (primary swell) every 6 hours:
   // map.json covers Central America (0.5°, 3-hour steps), basin.json the whole Pacific (3°, 6-hour steps, loaded only once
   // someone zooms out that far). land.json is the coastline (GSHHG full resolution along Costa Rica, Natural Earth elsewhere),
   // basin_land.json the Pacific rim. Longitudes run continuously west of -180 so the Pacific isn't cut at the date line.
-  const MAP_BASE = '/surf-map/';
+  const MAP_BASE = TH.mapBase || '/surf-map/'; // full address of the swell-map data (theme.json map_base); same-site path as a fallback
   const MPAL = [[0, [16, 32, 84]], [1, [28, 72, 170]], [2, [22, 128, 214]], [3, [20, 178, 214]], [4, [34, 196, 150]], [5, [120, 210, 70]], [6, [226, 218, 52]], [7, [250, 168, 40]], [8, [240, 104, 44]], [10, [214, 40, 70]], [12, [160, 40, 150]], [15, [240, 214, 255]]]; // swell height in ft → colour: most of the colour change sits in 0–10 ft, the sizes we actually get; 10–15+ ft runs crimson → purple → pale lilac
   const MCS = Math.cos(9.5 * Math.PI / 180), MKMAX = 8000, BASIN_BOX = [-208, -60, -70, 57];
   // Atlantic side (Gulf of Mexico, Caribbean), painted over so Pacific colour never smears across the isthmus; it runs over land, which is drawn on top.

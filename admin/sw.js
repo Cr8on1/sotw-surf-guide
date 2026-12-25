@@ -1,4 +1,5 @@
-const V = 'sotw-admin-9424a68ae7';
+const V = 'sotw-admin-1eff4f4b84';
+const DATA = ['https://sotw-promo.pages.dev/', 'https://cr8on1.github.io/surf-map/']; // the promo and swell-map addresses when they live on other sites
 const SHELL = ['./', 'index.html', 'app.js', 'theme.js', 'theme.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'fonts/amatic-sc-700.woff2', 'fonts/josefin-slab-400.woff2', 'fonts/josefin-slab-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // Only this app's old caches go: other apps on the same site (the other brand, the owner app) keep theirs.
@@ -7,10 +8,13 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin) return; // forecast and GitHub calls go straight to the network
-  if (u.pathname.endsWith('promo.json') || u.pathname.startsWith('/surf-map/')) { // promo and swell map: always fresh; last copy if offline
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(u.pathname, copy)); } return res; }).catch(() => caches.match(u.pathname)));
+  // promo and swell map (on this site or their own): always fresh; last copy if offline
+  const same = u.origin === location.origin;
+  if ((same && (u.pathname.endsWith('promo.json') || u.pathname.startsWith('/surf-map/'))) || DATA.some(d => r.url.startsWith(d))) {
+    const key = u.origin + u.pathname;
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(key, copy)); } return res; }).catch(() => caches.match(key)));
     return;
   }
+  if (u.origin !== location.origin) return; // forecast and GitHub calls go straight to the network
   e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
 });
