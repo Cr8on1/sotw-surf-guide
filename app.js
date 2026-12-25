@@ -1469,4 +1469,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-e2e25eb1cd
+// sotw-01d6ba9601

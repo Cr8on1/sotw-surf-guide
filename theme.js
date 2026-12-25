@@ -49,6 +49,7 @@ window.THEME = {
  },
  "promoUrl": "https://sotw-promo.pages.dev/promo.json",
  "mapBase": "https://cr8on1.github.io/surf-map/",
- "share": "https://cr8on1.github.io/sotw-surf-guide/"
+ "movedTo": "https://sotw-surf-guide.pages.dev/",
+ "share": "https://sotw-surf-guide.pages.dev/"
 };
-// sotw-e2e25eb1cd
+// sotw-01d6ba9601
