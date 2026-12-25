@@ -107,7 +107,7 @@ const VSG = (() => {
 
   const T = {
     en: { app:'Surf Report', sub:'Costa Rica Pacific',  tSpots:'Surf', tMap:'Map', tQuiver:'My quiver', tNews:'News',
-      map:{title:'Swell map', note:'Colour is the main swell’s height out at sea; arrows show which way it’s heading. Pins are each break’s rating at that time. Drag to move, pinch to zoom: right in to one beach, or out to the whole Pacific to see where a swell starts.', upd:'Updated', noData:'The swell map isn’t available right now. Check your connection and try again.', tap:'Tap a break or the water for details.', open:'Open report', swell:'Swell', play:'Play', pause:'Pause', time:'Forecast time', now:'now', zin:'Zoom in', zout:'Zoom out', nr:'Not rated for this time', show:'Show', size:'Size', period:'Period', noteP:'Colour is the main swell’s period, the seconds between waves. Long-period groundswell (bright) is easy to follow as it travels out from the storm that made it; press play to watch a pulse move across the ocean.', osm:'Coastline: GSHHG (Wessel & Smith) and Natural Earth.'}, yours:'Your breaks', all:'All Pacific breaks', edit:'Edit', done:'Done', favHint:'Tap × to take a break off the top. Open a region below and tap + on any break to add it.', favEmpty:'No breaks up here yet. Tap Edit, then + on any break below.',
+      map:{title:'Swell map', note:'Colour is the main swell’s height out at sea; arrows show which way it’s heading. Pins are each break’s rating at that time. Drag to move, pinch to zoom: right in to one beach, or out to the whole Pacific to see where a swell starts.', upd:'Updated', noData:'The swell map is having trouble on our end. Try again in a little while.', noYou:'The swell map can’t load. Check your connection and try again.', tap:'Tap a break or the water for details.', open:'Open report', swell:'Swell', play:'Play', pause:'Pause', time:'Forecast time', now:'now', zin:'Zoom in', zout:'Zoom out', nr:'Not rated for this time', show:'Show', size:'Size', period:'Period', noteP:'Colour is the main swell’s period, the seconds between waves. Long-period groundswell (bright) is easy to follow as it travels out from the storm that made it; press play to watch a pulse move across the ocean.', osm:'Coastline: GSHHG (Wessel & Smith) and Natural Earth.'}, yours:'Your breaks', all:'All Pacific breaks', edit:'Edit', done:'Done', favHint:'Tap × to take a break off the top. Open a region below and tap + on any break to add it.', favEmpty:'No breaks up here yet. Tap Edit, then + on any break below.',
       rate:['Flat','Poor','Fair','Good','Epic'], ws:{glassy:'Glassy',off:'Offshore','xoff':'Cross-offshore',cross:'Cross-shore','xon':'Cross-onshore',on:'Onshore'},
       tide:'Tide', rising:'rising', falling:'falling', low:'Low', high:'High', mid:'Mid', water:'Water', wind:'Wind', period:'Period', swell:'Swell',
       primary:'Primary swell', secondary:'Secondary swell', windsea:'Wind waves', next48:'Next 48 hours', week:'7 days', dayTap:'Tap a day for the full report.', hiT:'high', bestAt:'Best around', sessT:'Best sessions (on the tide)', tidesDay:'Tides', tideToday:'Tide', sun:'Sun',
@@ -133,7 +133,10 @@ const VSG = (() => {
         post:'Post', remove:'Remove promotion', saving:'Posting…', posted:'Posted. Customers will see it within about 10 minutes.', removed:'Removed. Customers will stop seeing it within about 10 minutes.',
         need:'Add a title or a message first.', confirmRm:'Tap again to remove it', setup:'Owner setup', keyHint:'One-time setup: paste the key you were given. It stays on this phone only.', key:'Key', saveKey:'Save key', keySaved:'Key saved on this phone.', keyType:'That isn’t the right kind of key. Use a fine-grained key (it starts with github_pat_).',
         changeKey:'Change key', e401:'The key wasn’t accepted. Ask for a new one.', e403:'This key can’t edit this app. Ask for a new one.', eNet:'Couldn’t reach GitHub. Check your connection and try again.', eOther:'Posting failed', preview:'Preview only: nothing is saved.', live:'Live now'}, updated:'Updated', offline:'Offline: showing the last forecast from',
-      demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.', loading:'Loading forecast…',
+      demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.',
+      fYouT:'Check your connection', fYou:'The surf report can’t load. Check your Wi-Fi or mobile data, then try again.', fUsT:'It’s us, not you', fUs:'The surf report is having trouble on our end. Your connection looks fine. Try again in a little while. On shared Wi-Fi? Switching to mobile data can help.', fOld:'Showing the last report from',
+      mvT:'We’re moving!', mvB:'The app has a new home. Tap below to switch in the next 2 weeks. Your boards and favorite breaks come with you.', mvIos:'On iPhone: open the new app in Safari and add it to your Home Screen. If your boards don’t show up there, just add them again.', mvGo:'Go to the new app',
+      cmT:'Welcome to the new home', cmB:'Your boards and favorite breaks came with you. Add this app to your phone, then delete the old icon.', cmX:'Close', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
       tipIos:'Put it on your Home Screen and it opens like a normal app. No App Store, nothing to pay.',
@@ -145,7 +148,7 @@ const VSG = (() => {
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
       noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
-      map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell no está disponible ahora. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico', edit:'Editar', done:'Listo', favHint:'Tocá × para sacar una playa de arriba. Abrí una región abajo y tocá + en cualquier playa para agregarla.', favEmpty:'Todavía no hay playas acá. Tocá Editar y después + en cualquier playa de abajo.',
+      map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell tiene un problema de nuestro lado. Intentá de nuevo en un rato.', noYou:'No se puede cargar el mapa de swell. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico', edit:'Editar', done:'Listo', favHint:'Tocá × para sacar una playa de arriba. Abrí una región abajo y tocá + en cualquier playa para agregarla.', favEmpty:'Todavía no hay playas acá. Tocá Editar y después + en cualquier playa de abajo.',
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
       tide:'Marea', rising:'subiendo', falling:'bajando', low:'Baja', high:'Alta', mid:'Media', water:'Agua', wind:'Viento', period:'Período', swell:'Swell',
       primary:'Swell principal', secondary:'Swell secundario', windsea:'Mar de viento', next48:'Próximas 48 horas', week:'7 días', dayTap:'Toca un día para ver el reporte completo.', hiT:'máx.', bestAt:'Mejor alrededor de', sessT:'Mejores sesiones (con la marea)', tidesDay:'Mareas', tideToday:'Marea', sun:'Sol',
@@ -171,7 +174,10 @@ const VSG = (() => {
         post:'Publicar', remove:'Quitar promoción', saving:'Publicando…', posted:'Publicado. Los clientes lo verán en unos 10 minutos.', removed:'Quitado. Los clientes dejarán de verlo en unos 10 minutos.',
         need:'Agregá un título o un mensaje primero.', confirmRm:'Tocá de nuevo para quitarla', setup:'Configuración del dueño', keyHint:'Configuración única: pegá la clave que te dieron. Se guarda solo en este teléfono.', key:'Clave', saveKey:'Guardar clave', keySaved:'Clave guardada en este teléfono.', keyType:'Ese no es el tipo de clave correcto. Usá una clave fine-grained (empieza con github_pat_).',
         changeKey:'Cambiar clave', e401:'La clave no fue aceptada. Pedí una nueva.', e403:'Esta clave no puede editar esta app. Pedí una nueva.', eNet:'No se pudo conectar con GitHub. Revisá tu conexión e intentá de nuevo.', eOther:'No se pudo publicar', preview:'Solo vista previa: no se guarda nada.', live:'Publicado ahora'}, updated:'Actualizado', offline:'Sin conexión: pronóstico guardado de',
-      demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.', loading:'Cargando pronóstico…',
+      demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.',
+      fYouT:'Revisá tu conexión', fYou:'No se puede cargar el reporte de surf. Revisá tu Wi-Fi o tus datos móviles e intentá de nuevo.', fUsT:'Somos nosotros, no vos', fUs:'El reporte de surf tiene un problema de nuestro lado. Tu conexión parece estar bien. Intentá de nuevo en un rato. ¿Estás en un Wi-Fi compartido? Cambiar a datos móviles puede ayudar.', fOld:'Mostrando el último reporte, del',
+      mvT:'¡Nos mudamos!', mvB:'La app tiene nueva dirección. Tocá abajo para cambiarte en las próximas 2 semanas. Tus tablas y playas favoritas van con vos.', mvIos:'En iPhone: abrí la nueva app en Safari y agregala a tu pantalla de inicio. Si tus tablas no aparecen ahí, agregalas de nuevo.', mvGo:'Ir a la nueva app',
+      cmT:'Bienvenido a la nueva dirección', cmB:'Tus tablas y playas favoritas vinieron con vos. Agregá esta app a tu teléfono y después borrá el ícono viejo.', cmX:'Cerrar', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
       tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
       tipIos:'Ponela en tu pantalla de inicio y se abre como cualquier app. Sin App Store y sin pagar nada.',
@@ -451,8 +457,33 @@ if (typeof window !== 'undefined') {
     // if the browser's storage is full, clear out old saved forecasts and try once more, so boards, favourites and settings always save
     set(k, v) { const key = (TH.id || 'surf') + '.' + k, val = JSON.stringify(v); try { localStorage.setItem(key, val); } catch { lsTidy(); try { localStorage.setItem(key, val); } catch {} } },
   };
+  // ---------- moving to a new address ----------
+  // The old address (github.io) shows a card linking to the new one (TH.movedTo, set only once the move is announced).
+  // Settings are kept per address, so the link carries them after the # (never sent to a server); the new app checks every
+  // value and takes them in once. The owner key is never included.
+  const MOVE = TH.movedTo && !TH.admin && !TH.preview && /\.github\.io$/i.test(location.hostname) ? TH.movedTo : '';
+  const packSetup = () => { const o = {}; for (const k of ['lang', 'units', 'favs', 'level', 'quiver']) { const v = store.get(k, null); if (v != null) o[k] = v; }
+    let r = ''; for (const b of new TextEncoder().encode(JSON.stringify(o))) r += String.fromCharCode(b); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const setupIn = (location.hash.match(/^#m=([\w-]{1,6000})$/) || [])[1];
+  (() => {
+    if (!setupIn || TH.admin) return;
+    if (!store.get('came', false)) {
+      let o; try { o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(setupIn.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch { return; }
+      if (!o || typeof o !== 'object') return;
+      if (o.lang === 'en' || o.lang === 'es') store.set('lang', o.lang);
+      if (o.units === 'ft' || o.units === 'm') store.set('units', o.units);
+      if (Number.isInteger(o.level) && o.level >= 0 && o.level < T.en.lv.length) store.set('level', o.level);
+      if (Array.isArray(o.favs)) store.set('favs', [...new Set(o.favs)].filter(f => SPOTS.some(x => x.id === f)));
+      if (Array.isArray(o.quiver) && !store.get('quiver', []).length) store.set('quiver', o.quiver.filter(b => b && BOARDS.includes(b.type)).slice(0, 50).map(b => ({ type: b.type, len: String(b.len || '').slice(0, 12) })));
+      store.set('came', true);
+    }
+    // An iPhone's home-screen app doesn't share Safari's storage. Without a manifest, iPhone saves this exact address
+    // (settings included) as the icon's start page, so the installed app takes them in on its first launch.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) document.querySelector('link[rel="manifest"]')?.remove();
+    else history.replaceState(null, '', location.pathname);
+  })();
   const st = {
-    lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
+    fail: null, lang: store.get('lang', (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'),
     units: store.get('units', 'ft'), favs: store.get('favs', ['jaco', 'hermosa', 'hermosasur']), level: store.get('level', 2), quiver: store.get('quiver', []),
     ropen: store.get('ropen', []), tday: 0, data: null, demo: false, stamp: null, offline: false, promo: null, err: null, msg: null, busy: false, rmArm: false,
   };
@@ -569,19 +600,32 @@ if (typeof window !== 'undefined') {
   const FC = 'forecast-' + (TH.id || 'surf'); // Cache Storage has room to spare and isn't shared with the small settings store
   const fcGet = async () => { try { const r = await (await caches.open(FC)).match(DATA_KEY); return r ? await r.json() : null; } catch { return null; } };
   const fcSet = async v => { try { await (await caches.open(FC)).put(DATA_KEY, new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })); } catch {} };
+  // Whose side is a failed load on? An answer with an error code came from the forecast server: ours. Otherwise, if the
+  // phone says it's offline or can't reach the app's own site either: theirs. If it can: ours.
+  async function whose(e) {
+    if (/^\d{3}$/.test(e?.message || '')) return 'us';
+    if (navigator.onLine === false) return 'you';
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 6000);
+    try { await fetch('manifest.webmanifest?ping=' + Date.now(), { cache: 'no-store', signal: ac.signal }); return 'us'; } catch { return 'you'; } finally { clearTimeout(tm); }
+  }
   async function load(force) {
-    const c = await fcGet();
+    if (st.trying) return; st.trying = true;
+    try { await load1(force); } finally { st.trying = false; if (st.fail) render(); }
+  }
+  async function load1(force) {
+    let c = await fcGet(); if (c && Date.now() - c.at > 5 * 864e5) c = null; // too old to cover the coming days
     if (!force && c && Date.now() - c.at < 45 * 60e3) { st.data = process(c.raw); st.stamp = c.at; render(); return; }
     // Older saved forecast: show it straight away, then swap in the fresh one when it arrives.
     if (!st.data && c) { st.data = process(c.raw); st.stamp = c.at; render(); }
-    if (!st.data) { $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
+    if (!st.data) { if (st.fail) render(); else $('#view').innerHTML = `<p class="note">${esc(t().loading)}</p>`; }
     try {
       const raw = await fetchLive();
       fcSet({ at: Date.now(), raw });
-      st.data = process(raw); st.stamp = Date.now(); st.demo = false; st.offline = false;
+      st.data = process(raw); st.stamp = Date.now(); st.demo = false; st.offline = false; st.fail = null;
     } catch (e) {
+      if (!TH.preview) st.fail = await whose(e);
       if (c) { st.data = process(c.raw); st.stamp = c.at; st.offline = true; }
-      else { const raw = {}; for (const s of SPOTS) raw[s.id] = [...sample(s, new Date()), sampleLong(s, new Date())]; st.data = process(raw); st.demo = true; st.stamp = Date.now(); }
+      else if (TH.preview) { const raw = {}; for (const s of SPOTS) raw[s.id] = [...sample(s, new Date()), sampleLong(s, new Date())]; st.data = process(raw); st.demo = true; st.stamp = Date.now(); }
     }
     render();
   }
@@ -747,11 +791,11 @@ if (typeof window !== 'undefined') {
     return `<article class="card ann"><div class="tag">${esc(L.promo)}</div>${x.title ? `<h3>${esc(x.title)}</h3>` : ''}${x.body && !short ? `<p>${esc(x.body)}</p>` : ''}${short && !x.title && x.body ? `<p>${esc(x.body.slice(0, 90))}${x.body.length > 90 ? '…' : ''}</p>` : ''}</article>`;
   }
 
+  const stampTxt = () => { const d = st.stamp ? new Date(st.stamp) : null; return d ? `${d.toLocaleDateString(st.lang)} ${t12(d.getHours() * 60 + d.getMinutes())}` : ''; };
   function footer() {
-    const L = t(), d = st.stamp ? new Date(st.stamp) : null;
-    const when = d ? `${d.toLocaleDateString(st.lang)} ${t12(d.getHours() * 60 + d.getMinutes())}` : '';
-    return `<footer>${st.offline ? esc(L.offline) : esc(L.updated)} ${esc(when)}${/\.$/.test(when) ? '' : '.'} ${esc(L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
-      ${installEvt ? `<p><button class="btn pri" id="inst">${esc(L.install)}</button></p>` : ''}</footer>`;
+    const L = t(), when = stampTxt();
+    return `<footer>${esc(L.updated)} ${esc(when)}${/\.$/.test(when) ? '' : '.'} ${esc(L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
+      ${installEvt && !MOVE ? `<p><button class="btn pri" id="inst">${esc(L.install)}</button></p>` : ''}</footer>`;
   }
 
   const daysAhead = d => { const [y, m, dd] = d.split('-').map(Number), n = new Date(); return Math.round((new Date(y, m - 1, dd) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
@@ -819,9 +863,22 @@ if (typeof window !== 'undefined') {
     const L = t();
     return `<details class="card ihelp"><summary>${esc(L.instHelp)}</summary>${isIOS() ? iosSteps() : `<ol class="isteps">${L.andSteps.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>${installEvt ? `<button class="btn pri" id="inst">${esc(L.install)}</button>` : ''}`}</details>`;
   }
+  function moveCard() {
+    const L = t(); if (!MOVE) return '';
+    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p>${isIOS() ? `<p class="note">${esc(L.mvIos)}</p>` : ''}<a class="btn pri" id="mvgo" href="${esc(MOVE + '#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
+  }
+  function cameCard() {
+    const L = t(); if (!store.get('came', false) || store.get('cameOff', false)) return '';
+    return `<div class="card tip"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p></div>`;
+  }
+  // No report to show: say whose side the problem is on, with no numbers at all (never sample ones).
+  function vFail() {
+    const L = t(), you = st.fail === 'you';
+    return `${moveCard()}<div class="card fail" role="alert"><h3>${esc(you ? L.fYouT : L.fUsT)}</h3><p>${esc(you ? L.fYou : L.fUs)}</p><button class="btn pri" id="again" ${st.trying ? 'disabled' : ''}>${esc(st.trying ? L.loading : L.retry)}</button></div>`;
+  }
   function vSpots() {
     const L = t(), D = st.data;
-    let h = installTip();
+    let h = moveCard() + cameCard() + (MOVE ? '' : installTip());
     h += swellAlert(true);
     if (st.promo) h += `<a href="#news" style="text-decoration:none;color:inherit;display:block;margin-bottom:16px">${promoCard(st.promo, true)}</a>`;
     const favs = SPOTS.filter(s => st.favs.includes(s.id) && D[s.id]);
@@ -993,9 +1050,9 @@ if (typeof window !== 'undefined') {
     if (st.promo && !TH.admin) store.set('seen', String(st.promo.updated || ''));
     $('#newsdot').style.display = 'none';
     const c = ctaFor();
-    let o = c ? ctaCard(c) : '';
+    let o = moveCard() + (c ? ctaCard(c) : '');
     if (TH.admin) return vAdmin(); // owner sees the form first; the order card is for customers
-    return o + `<h2 class="sec" style="margin-top:4px">${esc(L.news)}</h2>${st.promo ? promoCard(st.promo) : `<p class="empty">${esc(L.newsEmpty)}</p>`}` + shareCard() + installHelp();
+    return o + `<h2 class="sec" style="margin-top:4px">${esc(L.news)}</h2>${st.promo ? promoCard(st.promo) : `<p class="empty">${esc(L.newsEmpty)}</p>`}` + shareCard() + (MOVE ? '' : installHelp());
   }
   // Share block at the very end of the Promo tab: QR to scan off the screen, plus the link to copy or send.
   function shareCard() {
@@ -1106,7 +1163,7 @@ if (typeof window !== 'undefined') {
       if (!mp.bordP) { const P = new Path2D(); land.borders.forEach(l => l.forEach(([x, y], i) => i ? P.lineTo(x, -y) : P.moveTo(x, -y))); mp.bordP = P; }
       if (st.map.frame == null || st.map.frame >= times.length) { const now = local(); let f = 0; times.forEach((x, k) => { if (x <= now) f = k; }); st.map.frame = f; }
       if (mp.B && force) { mp.B = null; mp.bTried = 0; }
-    } catch (e) { mp.err = !mp.R; }
+    } catch (e) { mp.err = !mp.R && await whose(e); }
     mp.busy = false;
   }
   async function basinLoad() {
@@ -1253,7 +1310,7 @@ if (typeof window !== 'undefined') {
   }
   function vMap() {
     const L = t(), M = L.map;
-    if (!mp.R) return `<h2 class="sec">${esc(M.title)}</h2><div class="card"><p class="note">${esc(mp.err ? M.noData : L.loading)}</p></div>`;
+    if (!mp.R) return `<h2 class="sec">${esc(M.title)}</h2><div class="card"><p class="note">${esc(mp.err ? (mp.err === 'you' ? M.noYou : M.noData) : L.loading)}</p></div>`;
     const days = [...new Set(mp.times.map(x => x.slice(0, 10)))], u = new Date(mp.R.m.updated.replace('Z', ':00Z'));
     const upd = isNaN(u) ? '' : `${new Intl.DateTimeFormat(st.lang, { timeZone: 'America/Costa_Rica', weekday: 'short' }).format(u)} ${t12(+new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Costa_Rica', hour: '2-digit', hourCycle: 'h23' }).format(u) * 60 + u.getUTCMinutes())}`;
     const per = st.map.layer === 'p', ticks = per ? [6, 9, 12, 15, 18, 20] : st.units === 'm' ? [0, 1, 2, 3, 4] : [0, 2, 4, 6, 8, 10, 15];
@@ -1321,15 +1378,17 @@ if (typeof window !== 'undefined') {
     document.title = `${L.app} · ${L.sub}`;
     $('#l-en').setAttribute('aria-pressed', st.lang === 'en'); $('#l-es').setAttribute('aria-pressed', st.lang === 'es');
     $('#u-ft').setAttribute('aria-pressed', st.units === 'ft'); $('#u-m').setAttribute('aria-pressed', st.units === 'm');
-    const demo = $('#demo'); demo.style.display = st.demo ? 'block' : 'none'; demo.textContent = L.demo;
-    const route = (location.hash || '#spots').slice(1);
+    const demo = $('#demo'), old = st.fail && st.data;
+    demo.style.display = st.demo || old ? 'block' : 'none';
+    demo.innerHTML = old ? `<b>${esc(st.fail === 'you' ? L.fYouT : L.fUsT)}.</b> ${esc(L.fOld)} ${esc(stampTxt())} <button class="btn" id="again" ${st.trying ? 'disabled' : ''}>${esc(st.trying ? L.loading : L.retry)}</button>` : esc(L.demo);
+    const route = /^#m=/.test(location.hash) ? 'spots' : (location.hash || '#spots').slice(1);
     const tab = route.startsWith('spot') ? 'spots' : route;
     if (route !== 'map' && st.map.play) mapPlay(false);
     ['spots', 'map', 'quiver', 'news'].forEach(k => { const a = $('#t-' + k); if (k === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (route === 'map') { $('#view').innerHTML = vMap(); mapAfter(); }
     else if (route === 'quiver') $('#view').innerHTML = vQuiver();
     else if (route === 'news') $('#view').innerHTML = vNews();
-    else if (!st.data) return;
+    else if (!st.data) { if (st.fail) $('#view').innerHTML = vFail(); }
     else $('#view').innerHTML = route.startsWith('spot-') ? vSpot(route.slice(5)) : vSpots();
   }
 
@@ -1350,6 +1409,8 @@ if (typeof window !== 'undefined') {
     else if (b.dataset.day != null && b.closest('#daysbox')) { st.dopen = st.dopen === b.dataset.day ? null : b.dataset.day; const id = location.hash.slice(6), sp = SPOTS.find(x => x.id === id); if (sp && st.data[id]) $('#daysbox').innerHTML = daysBlock(sp, st.data[id]); }
     else if (b.dataset.tday != null) { st.tday = +b.dataset.tday; const id = location.hash.slice(6), sp = SPOTS.find(s => s.id === id); if (sp && st.data[id]) $('#tidebox').innerHTML = tideBlock(sp, st.data[id]); }
     else if (b.id === 'inst' && installEvt) { installEvt.prompt(); installEvt = null; render(); }
+    else if (b.id === 'camex') { store.set('cameOff', true); render(); }
+    else if (b.id === 'again') { load(true); }
     else if (b.id === 'tipx') { store.set('tipOff', true); render(); }
     else if (b.id === 'fedit') { st.fedit = !st.fedit; render(); }
     else if (b.dataset.unfav != null) { st.favs = st.favs.filter(x => x !== b.dataset.unfav); store.set('favs', st.favs); render(); }
@@ -1381,7 +1442,8 @@ if (typeof window !== 'undefined') {
   window.addEventListener('hashchange', () => { st.tday = 0; st.dopen = null; render(); window.scrollTo(0, 0); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; store.set('tipOff', true); render(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.stamp && Date.now() - st.stamp > 45 * 60e3) load(true); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (st.fail || (st.stamp && Date.now() - st.stamp > 45 * 60e3))) load(true); });
+  window.addEventListener('online', () => { if (st.fail) load(true); });
   try { if (!TH.preview && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 
   // Full screen: the manifest asks for it, but an installed copy can keep an older setting for a while. So when the app
@@ -1393,7 +1455,9 @@ if (typeof window !== 'undefined') {
     document.addEventListener('pointerup', go, { once: true });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') document.addEventListener('pointerup', go, { once: true }); });
   })();
-  render(); load(false); loadPromo();
+  // Someone new at the old address (nothing saved, never opened it before, not installed) goes straight to the new one.
+  if (MOVE && !installed() && !navigator.serviceWorker?.controller && !Object.keys(localStorage).some(k => k.startsWith((TH.id || 'surf') + '.'))) location.replace(MOVE);
+  else { render(); load(false); loadPromo(); }
   // Live clock beside "Now". When the hour turns over, redraw so the cards show the new hour's conditions
   // (skipped while someone is typing in a form, so nothing they're writing is lost).
   let hourShown = local();
@@ -1405,4 +1469,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-6e5068f6fd
+// sotw-e2e25eb1cd
