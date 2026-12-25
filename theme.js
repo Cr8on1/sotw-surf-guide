@@ -52,4 +52,4 @@ window.THEME = {
  "movedTo": "https://sotw-surf-guide.pages.dev/",
  "share": "https://sotw-surf-guide.pages.dev/"
 };
-// sotw-5531cbe055
+// sotw-bb9b3b56a9

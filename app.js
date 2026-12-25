@@ -135,9 +135,9 @@ const VSG = (() => {
         changeKey:'Change key', e401:'The key wasn’t accepted. Ask for a new one.', e403:'This key can’t edit this app. Ask for a new one.', eNet:'Couldn’t reach GitHub. Check your connection and try again.', eOther:'Posting failed', preview:'Preview only: nothing is saved.', live:'Live now'}, updated:'Updated', offline:'Offline: showing the last forecast from',
       demo:'Sample data: this preview can’t reach the live forecast. Install the app from its own address to get real conditions.',
       fYouT:'Check your connection', fYou:'The surf report can’t load. Check your Wi-Fi or mobile data, then try again.', fUsT:'It’s us, not you', fUs:'The surf report is having trouble on our end. Your connection looks fine. Try again in a little while. On shared Wi-Fi? Switching to mobile data can help.', fOld:'Showing the last report from',
-      mvT:'We’re moving!', mvB:'The app has a new home. Tap below to switch in the next 2 weeks. Your boards and favorite breaks come with you.', mvIos:'On iPhone: open the new app in Safari and add it to your Home Screen. If your boards don’t show up there, just add them again.', mvGo:'Go to the new app',
+      mvT:'We’re moving!', mvB:'The app has a new home. Tap below to switch in the next 2 weeks. Your boards and favorite breaks come with you.', mvIos:'It opens in Safari, where we’ll show you how to add it to your Home Screen.', mvStuck:'Safari didn’t open?', mvAlt:'Open it here instead', mvGo:'Go to the new app',
       cmT:'One last step: add the new app to your phone', cmB:'Your boards and favorite breaks came with you. Your old icon still opens the old app, so put this one on your phone:', cmX:'Close',
-      cmAnd:['Tap ⋮ at the top right of the screen.', 'If you see “Open in Chrome”, tap it, then tap ⋮ again.', 'Tap “Install app” or “Add to Home screen”.', 'Delete the old icon and use the new one.'], dlT:'You’re all set!', dlB:'This is the new app. You can delete the old one from your phone now.', cmBtn:'Add to my phone', cmDel:'Then delete the old icon and use the new one.', cmSaf:'See a compass icon? Tap it first to open this page in Safari.', cmLostA:'Can’t find ⋮? Copy the link, open Chrome, and paste it at the top.', cmLostI:'Can’t find these buttons? Copy the link, open Safari, and paste it at the top.', mvAfter:'Next, we’ll show you how to add it to your phone.', loading:'Loading forecast…',
+      cmBT:'Next: open this in your browser', cmBB:'Your boards and favorite breaks came with you. Your phone can only install the app from your full browser, so:', cmAnd:['Tap ⋮ at the top right of the screen.', 'Tap “Open in Chrome” (or your browser’s name).', 'Tap the “Add to my phone” button that shows up here.', 'Delete the old icon and use the new one.'], cmNo:'No button after that? Tap ⋮ again, then “Install app” or “Add to Home screen”.', dlT:'You’re all set!', dlB:'This is the new app. You can delete the old one from your phone now.', cmBtn:'Add to my phone', cmDel:'Then delete the old icon and use the new one.', cmSaf:'See a compass icon? Tap it first. It opens this page in Safari, the only place iPhone can add it from.', cmLostT:'Can’t find ⋮?', cmLostA:'Copy the link, open Chrome, and paste it at the top.', cmLostI:'Can’t find these buttons? Copy the link, open Safari, and paste it at the top.', mvAfter:'When it opens, tap ⋮ at the top right, then “Open in Chrome” (or your browser’s name). You’ll see a button to add it to your phone.', loading:'Loading forecast…',
       fail:'Couldn’t load the forecast. Check your connection and pull to refresh.', retry:'Try again', install:'Install app',
       tipT:'Install the app', tipX:'Hide', tipGo:'Open in Chrome',
       tipIos:'Put it on your Home Screen and it opens like a normal app. No App Store, nothing to pay.',
@@ -177,9 +177,9 @@ const VSG = (() => {
         changeKey:'Cambiar clave', e401:'La clave no fue aceptada. Pedí una nueva.', e403:'Esta clave no puede editar esta app. Pedí una nueva.', eNet:'No se pudo conectar con GitHub. Revisá tu conexión e intentá de nuevo.', eOther:'No se pudo publicar', preview:'Solo vista previa: no se guarda nada.', live:'Publicado ahora'}, updated:'Actualizado', offline:'Sin conexión: pronóstico guardado de',
       demo:'Datos de ejemplo: esta vista previa no puede cargar el pronóstico en vivo. Instalá la app desde su propia dirección para ver condiciones reales.',
       fYouT:'Revisá tu conexión', fYou:'No se puede cargar el reporte de surf. Revisá tu Wi-Fi o tus datos móviles e intentá de nuevo.', fUsT:'Somos nosotros, no vos', fUs:'El reporte de surf tiene un problema de nuestro lado. Tu conexión parece estar bien. Intentá de nuevo en un rato. ¿Estás en un Wi-Fi compartido? Cambiar a datos móviles puede ayudar.', fOld:'Mostrando el último reporte, del',
-      mvT:'¡Nos mudamos!', mvB:'La app tiene nueva dirección. Tocá abajo para cambiarte en las próximas 2 semanas. Tus tablas y playas favoritas van con vos.', mvIos:'En iPhone: abrí la nueva app en Safari y agregala a tu pantalla de inicio. Si tus tablas no aparecen ahí, agregalas de nuevo.', mvGo:'Ir a la nueva app',
+      mvT:'¡Nos mudamos!', mvB:'La app tiene nueva dirección. Tocá abajo para cambiarte en las próximas 2 semanas. Tus tablas y playas favoritas van con vos.', mvIos:'Se abre en Safari, y ahí te mostramos cómo agregarla a tu pantalla de inicio.', mvStuck:'¿No se abrió Safari?', mvAlt:'Abrila aquí', mvGo:'Ir a la nueva app',
       cmT:'Último paso: agregá la nueva app a tu teléfono', cmB:'Tus tablas y playas favoritas vinieron con vos. Tu ícono viejo sigue abriendo la app vieja, así que poné esta en tu teléfono:', cmX:'Cerrar',
-      cmAnd:['Tocá ⋮ arriba a la derecha de la pantalla.', 'Si ves “Abrir en Chrome”, tocalo y después tocá ⋮ otra vez.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.', 'Borrá el ícono viejo y usá el nuevo.'], dlT:'¡Listo!', dlB:'Esta es la nueva app. Ya podés borrar la vieja de tu teléfono.', cmBtn:'Agregar a mi teléfono', cmDel:'Después borrá el ícono viejo y usá el nuevo.', cmSaf:'¿Ves un ícono de brújula? Tocalo primero para abrir esta página en Safari.', cmLostA:'¿No encontrás ⋮? Copiá el enlace, abrí Chrome y pegalo arriba.', cmLostI:'¿No encontrás estos botones? Copiá el enlace, abrí Safari y pegalo arriba.', mvAfter:'Después te mostramos cómo agregarla a tu teléfono.', loading:'Cargando pronóstico…',
+      cmBT:'Ahora: abrí esto en tu navegador', cmBB:'Tus tablas y playas favoritas vinieron con vos. Tu teléfono solo puede instalar la app desde el navegador completo, así que:', cmAnd:['Tocá ⋮ arriba a la derecha de la pantalla.', 'Tocá “Abrir en Chrome” (o el nombre de tu navegador).', 'Tocá el botón “Agregar a mi teléfono” que aparece aquí.', 'Borrá el ícono viejo y usá el nuevo.'], cmNo:'¿No aparece el botón? Tocá ⋮ otra vez y después “Instalar app” o “Agregar a la pantalla principal”.', dlT:'¡Listo!', dlB:'Esta es la nueva app. Ya podés borrar la vieja de tu teléfono.', cmBtn:'Agregar a mi teléfono', cmDel:'Después borrá el ícono viejo y usá el nuevo.', cmSaf:'¿Ves un ícono de brújula? Tocalo primero. Abre esta página en Safari, el único lugar desde donde el iPhone puede agregarla.', cmLostT:'¿No encontrás ⋮?', cmLostA:'Copiá el enlace, abrí Chrome y pegalo arriba.', cmLostI:'¿No encontrás estos botones? Copiá el enlace, abrí Safari y pegalo arriba.', mvAfter:'Cuando se abra, tocá ⋮ arriba a la derecha y después “Abrir en Chrome” (o el nombre de tu navegador). Vas a ver un botón para agregarla a tu teléfono.', loading:'Cargando pronóstico…',
       fail:'No se pudo cargar el pronóstico. Revisá tu conexión e intentá de nuevo.', retry:'Reintentar', install:'Instalar app',
       tipT:'Instalá la app', tipX:'Ocultar', tipGo:'Abrir en Chrome',
       tipIos:'Ponela en tu pantalla de inicio y se abre como cualquier app. Sin App Store y sin pagar nada.',
@@ -873,7 +873,7 @@ if (typeof window !== 'undefined') {
   }
   function moveCard() {
     const L = t(); if (!MOVE) return '';
-    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p><p class="note">${esc(isIOS() ? L.mvIos : L.mvAfter)}</p><a class="btn pri" id="mvgo" href="${esc(MOVE + 'move/#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a></article>`;
+    return `<article class="card ann moved"><div class="tag">${esc(L.promo)}</div><h3>${esc(L.mvT)}</h3><p>${esc(L.mvB)}</p><p class="note">${esc(isIOS() ? L.mvIos : L.mvAfter)}</p><a class="btn pri" id="mvgo" href="${esc(MOVE + 'move/#m=' + packSetup())}" rel="noopener">${esc(L.mvGo)}</a>${st.mvStuck ? `<p class="note">${esc(L.mvStuck)} <a href="${esc(MOVE + 'move/#m=' + packSetup())}" rel="noopener">${esc(L.mvAlt)}</a></p>` : ''}</article>`;
   }
   // Landing from the old app: the phone can't swap the old icon by itself, so walk people through adding this one.
   const cameOn = () => !store.get('cameOff', false) && (arrived || (store.get('came', false) && !installed() && (isIOS() || isAndroid())));
@@ -882,10 +882,13 @@ if (typeof window !== 'undefined') {
     // First opens from the new icon: the moment to delete the old one.
     if (!arrived && store.get('came', false) && installed() && !store.get('delOff', false)) return `<div class="card tip came"><div class="tiph"><b>${esc(L.dlT)}</b><button class="tipx" id="delx" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.dlB)}</p></div>`;
     if (!cameOn()) return '';
-    const how = isIOS() ? `<p class="note">${esc(L.cmSaf)}</p>${iosSteps()}<p>${esc(L.cmDel)}</p>`
+    const how = isIOS() ? `<p><b>${esc(L.cmSaf)}</b></p>${iosSteps()}<p>${esc(L.cmDel)}</p>`
       : installEvt ? `<button class="btn pri" id="inst">${esc(L.cmBtn)}</button><p>${esc(L.cmDel)}</p>`
-      : `<ol class="isteps">${L.cmAnd.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>`;
-    return `<div class="card tip came"><div class="tiph"><b>${esc(L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(L.cmB)}</p>${how}<p class="note">${esc(isIOS() ? L.cmLostI : L.cmLostA)}</p><button class="btn" id="cmcopy">${esc(st.cmCopied ? L.shCopied : L.shCopy)}</button></div>`;
+      : `<ol class="isteps">${L.cmAnd.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol><p class="note">${esc(L.cmNo)}</p>`;
+    // Android opens the old app's link in a mini browser that can't install and that no link can leave: say so first.
+    const mini = !isIOS() && !installEvt, copy = `<button class="btn" id="cmcopy">${esc(st.cmCopied ? L.shCopied : L.shCopy)}</button>`;
+    const lost = isIOS() ? `<p class="note">${esc(L.cmLostI)}</p>${copy}` : mini ? `<details class="ihelp"><summary>${esc(L.cmLostT)}</summary><p class="note">${esc(L.cmLostA)}</p>${copy}</details>` : '';
+    return `<div class="card tip came"><div class="tiph"><b>${esc(mini ? L.cmBT : L.cmT)}</b><button class="tipx" id="camex" aria-label="${esc(L.cmX)}">×</button></div><p>${esc(mini ? L.cmBB : L.cmB)}</p>${how}${lost}</div>`;
   }
   // No report to show: say whose side the problem is on, with no numbers at all (never sample ones).
   function vFail() {
@@ -1457,6 +1460,15 @@ if (typeof window !== 'undefined') {
   document.addEventListener('input', e => {
     if (e.target.id === 'mtime') { if (st.map.play) mapPlay(false); mapFrame(+e.target.value); return; }
     if (TH.admin && e.target.closest('#promof')) { st.draft = st.draft || {}; st.draft[e.target.id] = e.target.value; } });
+  // The installed iPhone app would open the new address in a mini browser that can't add it to the Home Screen, so ask for
+  // Safari itself (iOS 17+; Apple doesn't document this). If nothing opened, offer the ordinary link under the button.
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('#mvgo'); if (!a || navigator.standalone !== true || !(+(/OS (\d+)_/.exec(navigator.userAgent) || [])[1] >= 17)) return;
+    e.preventDefault(); let left = false; const gone = () => { left = left || document.visibilityState === 'hidden'; };
+    document.addEventListener('visibilitychange', gone);
+    setTimeout(() => { document.removeEventListener('visibilitychange', gone); if (!left) { st.mvStuck = true; render(); } }, 2500);
+    location.href = 'x-safari-' + a.href;
+  });
   window.addEventListener('hashchange', () => { st.tday = 0; st.dopen = null; render(); window.scrollTo(0, 0); });
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; store.set('tipOff', true); render(); });
@@ -1487,4 +1499,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-5531cbe055
+// sotw-bb9b3b56a9
