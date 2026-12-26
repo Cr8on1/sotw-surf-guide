@@ -107,7 +107,7 @@ const VSG = (() => {
       en:'San Diego’s classic longboard and learner wave, at the north end of Pacific Beach. Long, slow, mellow peaks over sand, with rock and reef as you go north. Best from low to mid tide; high tide swamps it. Beginners: stay in the middle or toward the south end.',
       es:'La ola clásica de San Diego para longboard y para aprender, en el extremo norte de Pacific Beach. Picos largos, lentos y suaves sobre arena, con roca y arrecife hacia el norte. Mejor de marea baja a media; la marea alta la apaga. Principiantes: quedate en el medio o hacia el sur.' },
     { id:'rockaway', lvl:0, n:'Rockaway Beach', aka:'Beach 90th Street, Queens, New York, NYC', r:'ny', tz:'America/New_York', tzn:{en:'local time',es:'hora local'}, noaa:['8516663','Long Beach, NY'], dat:.79, lp:10,
-      lat:40.5815, lon:-73.8145, swell:145, win:90, off:330, tide:[.15,.65], per:[8,16,20], min:2, max:7, k:1, pow:0, type:'beach',
+      lat:40.5815, lon:-73.8145, swell:145, win:90, off:330, tide:[.15,.65], per:[10,16,20], min:2, max:7, k:1, pow:0, type:'beach',
       en:'New York City’s surf beach, on the Atlantic in Queens. Sandbars between rock jetties, with more lefts than rights; the main peak is at Beach 90th Street and it gets crowded. Best on a southeast swell with a north or northwest wind, low to mid tide. In summer, surf only inside the marked surfing areas (they change, so check with NYC Parks).',
       es:'La playa de surf de la ciudad de Nueva York, en el Atlántico, en Queens. Bancos de arena entre rompeolas de roca, con más izquierdas que derechas; el pico principal está en Beach 90th Street y se llena. Mejor con swell del sureste y viento del norte o noroeste, de marea baja a media. En verano, surfeá solo dentro de las zonas marcadas para surf (cambian, así que revisá con NYC Parks).' },
   ];
@@ -157,7 +157,7 @@ const VSG = (() => {
       andSteps:['Open this link in Chrome.', 'Tap the ⋮ menu at the top right.', 'Tap “Install app” or “Add to Home screen”.'],
       instHelp:'Install the app on your phone',
       tipAnd:'On Android: open Chrome’s ⋮ menu and tap “Install app” or “Add to Home screen”. Opened it from WhatsApp and can’t install? Open the link in Chrome first.',
-      attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
+      attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.', attrN:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell. Always check the water yourself.',
       tideSrc:'Official tide times: NOAA,', noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
       map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell tiene un problema de nuestro lado. Intentá de nuevo en un rato.', noYou:'No se puede cargar el mapa de swell. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico', edit:'Editar', done:'Listo', favHint:'Tocá × para sacar una playa de arriba. Abrí una región abajo y tocá + en cualquier playa para agregarla.', favEmpty:'Todavía no hay playas acá. Tocá Editar y después + en cualquier playa de abajo.',
@@ -199,7 +199,7 @@ const VSG = (() => {
       andSteps:['Abrí este enlace en Chrome.', 'Tocá el menú ⋮ arriba a la derecha.', 'Tocá “Instalar app” o “Agregar a la pantalla principal”.'],
       instHelp:'Instalá la app en tu teléfono',
       tipAnd:'En Android: abrí el menú ⋮ de Chrome y tocá “Instalar app” o “Agregar a la pantalla principal”. ¿Lo abriste desde WhatsApp y no se puede instalar? Abrí el enlace en Chrome primero.',
-      attr:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro; la marea es modelada, no de una tabla de mareas. Siempre revisá el mar vos mismo.',
+      attr:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro; la marea es modelada, no de una tabla de mareas. Siempre revisá el mar vos mismo.', attrN:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro. Siempre revisá el mar vos mismo.',
       tideSrc:'Mareas oficiales: NOAA,', noTide:'No hay datos de marea para esta playa.', sunrise:'Amanecer', sunset:'Atardecer', fav:'Agregar a tus playas', unfav:'Quitar de tus playas', now:'Ahora', today:'Hoy', yesterday:'Ayer' },
   };
 
@@ -849,9 +849,9 @@ if (typeof window !== 'undefined') {
   }
 
   const stampTxt = () => { const d = st.stamp ? new Date(st.stamp) : null; return d ? `${d.toLocaleDateString(st.lang)} ${t12(d.getHours() * 60 + d.getMinutes())}` : ''; };
-  function footer() {
+  function footer(noaa) {
     const L = t(), when = stampTxt();
-    return `<footer>${esc(L.updated)} ${esc(when)}${/\.$/.test(when) ? '' : '.'} ${esc(L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
+    return `<footer>${esc(L.updated)} ${esc(when)}${/\.$/.test(when) ? '' : '.'} ${esc(noaa ? L.attrN : L.attr)} <a href="https://open-meteo.com/" rel="noreferrer">open-meteo.com</a>
       ${installEvt && !MOVE ? `<p><button class="btn pri" id="inst">${esc(L.install)}</button></p>` : ''}</footer>`;
   }
 
@@ -1103,7 +1103,7 @@ if (typeof window !== 'undefined') {
       <div class="card" style="margin-top:10px"><p style="margin:0">${esc(spot[st.lang])}</p></div>`;
     const hz = HAZ[spot.id] || [];
     if (hz.length) o += `<h3 class="sec">${esc(L.hazT)}</h3><div class="haz">${hz.map(k => `<details class="hz"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${HZI[k]}</svg><span>${esc(L.haz[k][0])}</span></summary><p>${esc(L.haz[k][1])}</p></details>`).join('')}</div>`;
-    return o + footer();
+    return o + footer(d.noaa);
   }
 
   function vQuiver() {
@@ -1577,4 +1577,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-admin-23a44bf9b9
+// sotw-admin-d4f636eae7
