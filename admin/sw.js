@@ -1,4 +1,4 @@
-const V = 'sotw-admin-1fe53b1b40';
+const V = 'sotw-admin-23a44bf9b9';
 const DATA = ['https://sotw-promo.pages.dev/', 'https://cr8on1.github.io/surf-map/']; // the promo and swell-map addresses when they live on other sites
 const SHELL = ['./', 'index.html', 'app.js', 'theme.js', 'theme.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'fonts/amatic-sc-700.woff2', 'fonts/josefin-slab-400.woff2', 'fonts/josefin-slab-700.woff2'];
 // Install only a complete, matching set: each file is asked for by version, and the page, app and theme must carry this

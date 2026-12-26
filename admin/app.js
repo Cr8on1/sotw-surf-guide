@@ -99,9 +99,20 @@ const VSG = (() => {
       en:'Heavy, barrelling beach break with strong rips. Bring more board than you think.', es:'Beach break pesado y tubero con corrientes fuertes. Traé más tabla de la que creés.', cams:[['Dominical (BalticLiveCam)','https://balticlivecam.com/cameras/costa-rica/puntarenas/dominical-beach']] },
     { id:'pavones', lvl:1, n:'Pavones', r:'s', lat:8.3929, lon:-83.1394, swell:200, win:45, off:70, tide:[0,1], min:4, max:15, k:.6, pow:1, type:'point',
       en:'Very long left point inside Golfo Dulce. Needs a big south swell; crowded when it’s on.', es:'Izquierda de punta muy larga dentro del Golfo Dulce. Necesita un swell grande del sur; se llena cuando funciona.' },
+    // ---- Outside Costa Rica (26 Dec 2026). tz = the beach's own time zone (everything on its page is in that time), tzn = the words shown for it,
+    //      noaa = official NOAA tide station (dat = that area's mean sea level above chart zero, only used if NOAA can't be reached),
+    //      lp = shortest period that counts for the swell alert. Profiles from several surf guides that agree; size (k) checked against local reports, 25–28 Dec 2026. ----
+    { id:'tourmaline', lvl:0, n:'Tourmaline', aka:"Tourmaline Surfing Park, Old Man's, Pacific Beach, San Diego", r:'ca', tz:'America/Los_Angeles', tzn:{en:'local time',es:'hora local'}, noaa:['9410230','La Jolla'], dat:.6,
+      lat:32.8045, lon:-117.2640, swell:260, win:90, off:70, tide:[0,.6], min:2, max:8, k:1, pow:0, type:'beach',
+      en:'San Diego’s classic longboard and learner wave, at the north end of Pacific Beach. Long, slow, mellow peaks over sand, with rock and reef as you go north. Best from low to mid tide; high tide swamps it. Beginners: stay in the middle or toward the south end.',
+      es:'La ola clásica de San Diego para longboard y para aprender, en el extremo norte de Pacific Beach. Picos largos, lentos y suaves sobre arena, con roca y arrecife hacia el norte. Mejor de marea baja a media; la marea alta la apaga. Principiantes: quedate en el medio o hacia el sur.' },
+    { id:'rockaway', lvl:0, n:'Rockaway Beach', aka:'Beach 90th Street, Queens, New York, NYC', r:'ny', tz:'America/New_York', tzn:{en:'local time',es:'hora local'}, noaa:['8516663','Long Beach, NY'], dat:.79, lp:10,
+      lat:40.5815, lon:-73.8145, swell:145, win:90, off:330, tide:[.15,.65], per:[8,16,20], min:2, max:7, k:1, pow:0, type:'beach',
+      en:'New York City’s surf beach, on the Atlantic in Queens. Sandbars between rock jetties, with more lefts than rights; the main peak is at Beach 90th Street and it gets crowded. Best on a southeast swell with a north or northwest wind, low to mid tide. In summer, surf only inside the marked surfing areas (they change, so check with NYC Parks).',
+      es:'La playa de surf de la ciudad de Nueva York, en el Atlántico, en Queens. Bancos de arena entre rompeolas de roca, con más izquierdas que derechas; el pico principal está en Beach 90th Street y se llena. Mejor con swell del sureste y viento del norte o noroeste, de marea baja a media. En verano, surfeá solo dentro de las zonas marcadas para surf (cambian, así que revisá con NYC Parks).' },
   ];
-  // Central Pacific first: it's home for every brand so far.
-  const REGIONS = [['c',{en:'Central Pacific',es:'Pacífico Central'}],['n','Guanacaste'],['p','Nicoya · Santa Teresa'],['s',{en:'South Pacific',es:'Pacífico Sur'}]];
+  // Central Pacific first: it's home for every brand so far. Places outside Costa Rica each get their own region, after the Costa Rican ones.
+  const REGIONS = [['c',{en:'Central Pacific',es:'Pacífico Central'}],['n','Guanacaste'],['p','Nicoya · Santa Teresa'],['s',{en:'South Pacific',es:'Pacífico Sur'}],['ca','California'],['ny',{en:'New York',es:'Nueva York'}]];
 
   const BOARDS = ['soft','long','mid','fish','short','step','gun'];
 
@@ -147,7 +158,7 @@ const VSG = (() => {
       instHelp:'Install the app on your phone',
       tipAnd:'On Android: open Chrome’s ⋮ menu and tap “Install app” or “Add to Home screen”. Opened it from WhatsApp and can’t install? Open the link in Chrome first.',
       attr:'Forecast: Open-Meteo.com (CC BY 4.0). Surf height is estimated from offshore swell; tides are modelled, not from a tide table. Always check the water yourself.',
-      noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
+      tideSrc:'Official tide times: NOAA,', noTide:'No tide data for this spot.', sunrise:'Sunrise', sunset:'Sunset', fav:'Add to your breaks', unfav:'Remove from your breaks', now:'Now', today:'Today', yesterday:'Yesterday' },
     es: { app:'Reporte de Surf', sub:'Pacífico de Costa Rica',  tSpots:'Surf', tMap:'Mapa', tQuiver:'Mis tablas', tNews:'Noticias',
       map:{title:'Mapa de swell', note:'El color es la altura del swell principal mar adentro; las flechas muestran hacia dónde va. Los pines son la calificación de cada playa a esa hora. Arrastrá para moverte y pellizcá para acercar: hasta una sola playa, o alejate a todo el Pacífico para ver dónde nace un swell.', upd:'Actualizado', noData:'El mapa de swell tiene un problema de nuestro lado. Intentá de nuevo en un rato.', noYou:'No se puede cargar el mapa de swell. Revisá tu conexión e intentá de nuevo.', tap:'Tocá una playa o el mar para ver detalles.', open:'Ver reporte', swell:'Swell', play:'Reproducir', pause:'Pausa', time:'Hora del pronóstico', now:'ahora', zin:'Acercar', zout:'Alejar', nr:'Sin calificación para esta hora', show:'Mostrar', size:'Tamaño', period:'Período', noteP:'El color es el período del swell principal, los segundos entre olas. El swell de fondo de período largo (claro) se sigue fácil mientras viaja desde la tormenta que lo formó; tocá play para ver un pulso cruzar el océano.', osm:'Costa: GSHHG (Wessel y Smith) y Natural Earth.'}, yours:'Tus playas', all:'Todo el Pacífico', edit:'Editar', done:'Listo', favHint:'Tocá × para sacar una playa de arriba. Abrí una región abajo y tocá + en cualquier playa para agregarla.', favEmpty:'Todavía no hay playas acá. Tocá Editar y después + en cualquier playa de abajo.',
       rate:['Plano','Malo','Regular','Bueno','Épico'], ws:{glassy:'Cristalino',off:'Offshore','xoff':'Cruzado offshore',cross:'Cruzado','xon':'Cruzado onshore',on:'Onshore'},
@@ -189,7 +200,7 @@ const VSG = (() => {
       instHelp:'Instalá la app en tu teléfono',
       tipAnd:'En Android: abrí el menú ⋮ de Chrome y tocá “Instalar app” o “Agregar a la pantalla principal”. ¿Lo abriste desde WhatsApp y no se puede instalar? Abrí el enlace en Chrome primero.',
       attr:'Pronóstico: Open-Meteo.com (CC BY 4.0). La altura de surf se estima del swell mar adentro; la marea es modelada, no de una tabla de mareas. Siempre revisá el mar vos mismo.',
-      noTide:'No hay datos de marea para esta playa.', sunrise:'Amanecer', sunset:'Atardecer', fav:'Agregar a tus playas', unfav:'Quitar de tus playas', now:'Ahora', today:'Hoy', yesterday:'Ayer' },
+      tideSrc:'Mareas oficiales: NOAA,', noTide:'No hay datos de marea para esta playa.', sunrise:'Amanecer', sunset:'Atardecer', fav:'Agregar a tus playas', unfav:'Quitar de tus playas', now:'Ahora', today:'Hoy', yesterday:'Ayer' },
   };
 
   // Theme overrides: shallow-merge each language's strings.
@@ -245,6 +256,11 @@ const VSG = (() => {
     }
     return ex;
   }
+  // NOAA highs and lows ([local time, metres above chart zero, 'H'|'L']) as tide extremes, and the sea level at hour i between them.
+  const naive = t => Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10), +t.slice(11, 13), +t.slice(14, 16) || 0);
+  const hiloEx = (hl, t0) => hl.map(([t, v, k]) => ({ i: (naive(t) - naive(t0)) / 36e5, hi: k === 'H', v: v - TIDE_DATUM, t: t.replace(' ', 'T') }));
+  function seaAt(ex, i) { let p = null, n = null; for (const e of ex) { if (e.i <= i) p = e; else { n = e; break; } }
+    return p && n ? p.v + (n.v - p.v) * (0.5 - 0.5 * Math.cos(Math.PI * (i - p.i) / (n.i - p.i))) : null; }
   function tideAt(ex, sea, i) {
     if (sea[i] == null || !ex.length) return null;
     let p = null, n = null;
@@ -370,7 +386,7 @@ const VSG = (() => {
     if (!long) return [];
     const ev = []; let cur = null;
     for (const x of long) {
-      const f = x.s.mid * FT, big = x.lead && x.lead.t >= 14 && f >= Math.max(spot.min + 2, 5) && x.d > today;
+      const f = x.s.mid * FT, big = x.lead && x.lead.t >= (spot.lp || 14) && f >= Math.max(spot.min + 2, 5) && x.d > today;
       if (big) { if (!cur) ev.push(cur = { start: x.d, peak: x }); else if (x.s.mid > cur.peak.s.mid) cur.peak = x; cur.end = x.d; }
       else cur = null;
     }
@@ -386,8 +402,11 @@ const VSG = (() => {
   function build(spot, m, w) {
     const H = m.hourly, W = w && w.hourly;
     const wi = {}; if (W) W.time.forEach((t, i) => wi[t] = i);
-    const sea = H.sea_level_height_msl || [];
-    const ex = tides(H.time, sea);
+    let sea = H.sea_level_height_msl || [], ex;
+    // US breaks: official NOAA high and low tides (m.hilo), with the curve drawn between them. Without them, the model's own sea level.
+    if (m.hilo) { ex = hiloEx(m.hilo, H.time[0]); sea = H.time.map((_, i) => seaAt(ex, i)); }
+    else { if (spot.dat != null) sea = sea.map(v => v == null ? v : v + spot.dat - TIDE_DATUM); ex = tides(H.time, sea); }
+    const sunH = {}; if (spot.tz && w?.daily) w.daily.time.forEach((d, k) => { const x = q => +q.slice(11, 13) + q.slice(14, 16) / 60; sunH[d] = [x(w.daily.sunrise[k]), x(w.daily.sunset[k])]; });
     const P = W && W.precipitation, cum = [0]; if (P) P.forEach((v, k) => cum.push(cum[k] + (v || 0)));
     const hours = H.time.map((t, i) => {
       const comps = [
@@ -403,10 +422,11 @@ const VSG = (() => {
       const tide = tideAt(ex, sea, i);
       const per = s.lead ? s.lead.t : (comps[0].t || 0);
       const mud = !!spot.rainy && rainSeason(t) && (!P || j == null || cum[j + 1] - cum[Math.max(0, j - 71)] >= RAIN_MM);
-      return { t, d: t.slice(0, 10), hr: +t.slice(11, 13), s, comps, wspd, wdir, gust, ws, tide, per, sea: sea[i], sst: H.sea_surface_temperature?.[i], air, pow: power(comps),
+      const hr = +t.slice(11, 13), sn = sunH[t.slice(0, 10)]; // day = light enough to surf, up = sun up (set only where the day length isn't Costa Rica's)
+      return { t, d: t.slice(0, 10), hr, ...(sn ? { day: hr + 1 > sn[0] - 0.5 && hr < sn[1] + 0.4, up: hr >= sn[0] - 0.5 && hr + 0.5 <= sn[1] } : {}), s, comps, wspd, wdir, gust, ws, tide, per, sea: sea[i], sst: H.sea_surface_temperature?.[i], air, pow: power(comps),
         mud, ...(([r, sc]) => ({ r: mud ? Math.min(r, 1) : r, sc }))(rating(spot, s, ws, wspd ?? 0, tide, per, true)) };
     });
-    return { hours, ex, sun: w && w.daily ? w.daily : null };
+    return { hours, ex, sun: w && w.daily ? w.daily : null, ...(spot.tz ? { tz: spot.tz, noaa: !!m.hilo } : {}) };
   }
 
   // Deterministic sample data for the preview (and for tests).
@@ -534,9 +554,11 @@ if (typeof window !== 'undefined') {
   const colorKey = () => { const L = t(); return `<details class="ckey"><summary>ⓘ ${esc(L.keyQ)}</summary><p>${esc(L.keyTxt)}</p><div class="ckey-g">${[1, 2, 3, 4, 0].map(r => `<span><i class="r${r}"></i>${esc(L.rate[r])}</span>`).join('')}</div></details>`; };
   const chip = r => `<span class="chip r${r}">${esc(t().rate[r])}</span>`;
   // Costa Rica time, whatever the phone's own time zone (the forecast hours are Costa Rica time too).
-  const crNow = () => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Costa_Rica', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; }); return p; };
-  const local = () => { const p = crNow(); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
-  const clock = () => new Intl.DateTimeFormat(st.lang === 'es' ? 'es-CR' : 'en-US', { timeZone: 'America/Costa_Rica', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()); // 7:38 AM
+  // Breaks outside Costa Rica pass their own zone (spot.tz) and run on that.
+  const CR = 'America/Costa_Rica';
+  const crNow = (tz, at) => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz || CR, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at || new Date()).forEach(x => { p[x.type] = x.value; }); return p; };
+  const local = (tz, at) => { const p = crNow(tz, at); return `${p.year}-${p.month}-${p.day}T${p.hour}:00`; };
+  const clock = tz => new Intl.DateTimeFormat(st.lang === 'es' ? 'es-CR' : 'en-US', { timeZone: tz || CR, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date()); // 7:38 AM
 
   const boardSVG = (type, col) => {
     const s = { soft: [92, 15, 'r'], long: [96, 12, 'r'], mid: [82, 12.5, 'r'], fish: [62, 14, 'f'], short: [72, 10.5, 'p'], step: [82, 10, 'p'], gun: [94, 9.5, 'p'] }[type] || [72, 11, 'p'];
@@ -549,6 +571,8 @@ if (typeof window !== 'undefined') {
 
   // ---------- data ----------
   const MV = 'swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction,sea_level_height_msl,sea_surface_temperature';
+  const FV = 'hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index,precipitation&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn';
+  const LV = 'swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction';
   const TZ = 'America%2FCosta_Rica';
   const arr = j => Array.isArray(j) ? j : [j];
   // Requests give up after 12 s, so one slow answer from the weather server can't hold the whole report hostage.
@@ -575,11 +599,36 @@ if (typeof window !== 'undefined') {
       });
     }
   }
+  const HOME = SPOTS.filter(s => !s.tz), AWAY = SPOTS.filter(s => s.tz);
+  // Breaks outside Costa Rica: their own requests, each beach in its own time zone, so a problem there never holds up the Costa Rica
+  // report. No model blend: off Southern California the offshore models miss the islands' shadow and read about double.
+  async function fetchAway() {
+    const raw = {}; if (!AWAY.length) return raw;
+    const q = `latitude=${AWAY.map(s => s.lat).join(',')}&longitude=${AWAY.map(s => s.lon).join(',')}&timezone=${AWAY.map(s => encodeURIComponent(s.tz)).join(',')}`, sea = 'https://marine-api.open-meteo.com/v1/marine?' + q + '&cell_selection=sea', no = () => null;
+    const from = local('America/New_York', new Date(Date.now() - 2 * 864e5)).slice(0, 10).replace(/-/g, '');
+    const [mar, fc, lng, ...tide] = await Promise.all([
+      getJSON(`${sea}&hourly=${MV}&forecast_days=7&past_days=1`, 9000).catch(no),
+      getJSON(`https://api.open-meteo.com/v1/forecast?${q}&${FV}&forecast_days=7&past_days=3`, 9000).catch(no),
+      getJSON(`${sea}&hourly=${LV}&forecast_days=16&models=ncep_gfswave016`, 9000).catch(no),
+      ...AWAY.map(s => getJSON(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=surf_report&begin_date=${from}&range=264&station=${s.noaa[0]}&datum=MLLW&time_zone=lst_ldt&interval=hilo&units=metric&format=json`, 9000).catch(no)),
+    ]);
+    if (!mar || !fc) return raw;
+    const M = arr(mar), F = arr(fc), G = lng ? arr(lng) : [];
+    AWAY.forEach((s, i) => { if (!M[i]?.hourly) return;
+      const p = tide[i]?.predictions; if (p?.length > 8) M[i].hilo = p.map(x => [x.t, +x.v, x.type[0]]);
+      raw[s.id] = [M[i], F[i], G[i]]; });
+    return raw;
+  }
   async function fetchLive() {
+    const away = fetchAway().catch(() => ({})), raw = await fetchHome();
+    return Object.assign(raw, await away);
+  }
+  async function fetchHome() {
+    const SPOTS = HOME; // this part is Costa Rica only
     const la = SPOTS.map(s => s.lat).join(','), lo = SPOTS.map(s => s.lon).join(',');
     const [mar, fc] = await Promise.all([
       getJSON2(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${MV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea`),
-      getJSON2(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,uv_index,precipitation&daily=sunrise,sunset,uv_index_max&wind_speed_unit=kn&timezone=${TZ}&forecast_days=7&past_days=3`),
+      getJSON2(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&${FV}&timezone=${TZ}&forecast_days=7&past_days=3`),
     ]);
     const M = arr(mar), F = arr(fc), raw = {};
     await Promise.all(SPOTS.map(async (s, i) => {
@@ -594,7 +643,6 @@ if (typeof window !== 'undefined') {
     // whichever model gives the biggest surf there, so a swell that any one model sees reaches the report.
     const extra = await Promise.all(['gwam', 'ncep_gfswave025'].map(md => getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${BV}&timezone=${TZ}&forecast_days=7&past_days=1&cell_selection=sea&models=${md}`).then(arr).catch(() => null)));
     SPOTS.forEach((s, i) => blend(s, raw[s.id][0], extra.map(e => e && e[i])));
-    const LV = 'swell_wave_height,swell_wave_period,swell_wave_direction,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction';
     for (const q of ['forecast_days=16&models=ncep_gfswave016', 'forecast_days=10&models=meteofrance_wave', 'forecast_days=8']) {
       try { const Lr = arr(await getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=${LV}&timezone=${TZ}&${q}&cell_selection=sea`)); SPOTS.forEach((s, i) => raw[s.id][2] = Lr[i]); break; } catch {}
     }
@@ -628,6 +676,7 @@ if (typeof window !== 'undefined') {
     if (!st.data) { if (st.fail) render(); else { st.load0 = true; render(); } }
     try {
       const raw = await fetchLive();
+      if (c && Date.now() - c.at < 864e5) for (const s of AWAY) if (!raw[s.id] && c.raw[s.id]) raw[s.id] = c.raw[s.id]; // keep yesterday's at worst
       fcSet({ at: Date.now(), raw });
       st.data = process(raw); st.stamp = Date.now(); st.demo = false; st.offline = false; st.fail = null;
     } catch (e) {
@@ -647,8 +696,8 @@ if (typeof window !== 'undefined') {
   const dot = () => { $('#newsdot').style.display = !TH.admin && st.promo && String(st.promo.updated || '') > store.get('seen', '') ? 'block' : 'none'; };
 
   // ---------- views ----------
-  const nowIdx = d => { const k = local(); let i = d.hours.findIndex(h => h.t >= k); return i < 0 ? 0 : i; };
-  const daylight = h => h.hr >= 5 && h.hr <= 18;
+  const nowIdx = d => { const k = local(d.tz); let i = d.hours.findIndex(h => h.t >= k); return i < 0 ? 0 : i; };
+  const daylight = h => h.day ?? (h.hr >= 5 && h.hr <= 18);
 
   function boardCard(spot, h) {
     const gate = fit(spot, h.s.mid * FT, st.level);
@@ -670,7 +719,7 @@ if (typeof window !== 'undefined') {
   function altSpot(spot) {
     let best = null, bd = 1e9;
     for (const s of SPOTS) {
-      const d = st.data && st.data[s.id]; if (s === spot || !d) continue;
+      const d = st.data && st.data[s.id]; if (s === spot || !d || s.tz !== spot.tz) continue;
       const x = d.hours[nowIdx(d)]; if (fit(s, x.s.mid * FT, st.level)) continue;
       const dd = Math.hypot(s.lat - spot.lat, (s.lon - spot.lon) * Math.cos(spot.lat * Math.PI / 180));
       if (dd < bd) { bd = dd; best = s; }
@@ -730,8 +779,8 @@ if (typeof window !== 'undefined') {
       return { a, b, r: best.r, sc: best.sc ?? 0, best };
     });
     // Today: a session that's on right now reads "Now–…", and sessions already over drop off (unless all are over).
-    if (dd === local().slice(0, 10)) {
-      const p = crNow(), nowH = +p.hour + +p.minute / 60, left = out.filter(x => x.b > nowH);
+    if (dd === local(d.tz).slice(0, 10)) {
+      const p = crNow(d.tz), nowH = +p.hour + +p.minute / 60, left = out.filter(x => x.b > nowH);
       if (left.length) out = left;
       out.forEach(x => { x.now = x.a <= nowH && nowH < x.b; });
     }
@@ -752,7 +801,7 @@ if (typeof window !== 'undefined') {
         const top = sess.reduce((m, x) => x.r > m.r || (x.r === m.r && x.sc > m.sc) ? x : m);
         r = top.r; best = top.best; label = sess.slice(0, 2).map(x => `${L.rate[x.r]} ${sRange(x)}`).join(' · ');
       } else {
-        const sh = hs.filter(h => h.hr >= 6 && h.hr <= 17), win = bestWindow(sh.length ? sh : hs);
+        const sh = hs.filter(h => h.up ?? (h.hr >= 6 && h.hr <= 17)), win = bestWindow(sh.length ? sh : hs);
         best = win.w.reduce((a, b) => b.r > a.r || (b.r === a.r && (b.sc ?? 0) > (a.sc ?? 0)) ? b : a); r = win.r;
         label = `${L.rate[win.r]} ${hourSpan(win.w[0].hr, win.w[win.w.length - 1].hr + 1)}`;
       }
@@ -779,8 +828,8 @@ if (typeof window !== 'undefined') {
   function heroCard(spot, d, link) {
     const i = nowIdx(d), h = d.hours[i], L = t();
     return `<${link ? `a href="#spot-${spot.id}"` : 'div'} class="hero">
-      <div class="when">${esc(L.now)} <span class="num" data-clock>${clock()}</span> · ${esc(dFull(h.d))}</div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(spot.n)}</h2><div style="opacity:.85;font-size:14px">${esc(nm(REGIONS.find(r => r[0] === spot.r)[1]))}</div>${lvlTag(spot)}</div>
+      <div class="when">${esc(L.now)} <span class="num" data-clock="${esc(spot.tz || '')}">${clock(spot.tz)}</span> · ${esc(dFull(h.d))}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(spot.n)}</h2><div style="opacity:.85;font-size:14px">${esc(nm(REGIONS.find(r => r[0] === spot.r)[1]))}${spot.tzn ? ` · ${esc(nm(spot.tzn))}` : ''}</div>${lvlTag(spot)}</div>
       ${link ? chip(h.r) : `<button class="star" id="star" aria-label="${esc(st.favs.includes(spot.id) ? L.unfav : L.fav)}">${st.favs.includes(spot.id) ? '★' : '☆'}</button>`}</div>
       <div class="big num">${ht(h.s.lo, h.s.hi)}<small>${hu()}</small></div>
       ${link ? '' : `<div>${chip(h.r)}</div>`}
@@ -813,13 +862,13 @@ if (typeof window !== 'undefined') {
   function swellAlert(link) {
     const L = t(), sid = st.favs.find(id => st.data[id]) || 'jaco', spot = SPOTS.find(s => s.id === sid), d = st.data[sid];
     if (!spot || !d) return '';
-    const e = swellEvents(spot, d.long, local().slice(0, 10))[0]; if (!e) return '';
+    const e = swellEvents(spot, d.long, local(d.tz).slice(0, 10))[0]; if (!e) return '';
     const p = e.peak, c = confIdx(e.start);
     const txt = L.alertTxt.replace('{p}', Math.round(p.lead.t)).replace('{dir}', compass(p.lead.d)).replace('{z}', `${ht(p.s.lo, p.s.hi)} ${hu()}`).replace('{s}', spot.n).replace('{day}', dayLabel(e.start));
     return `<${link ? `a href="#spot-${spot.id}"` : 'div'} class="card alert"><div class="tag">${esc(L.alertT)} · <span class="cf c${c}">${esc(L.conf[c])}</span></div><p>${esc(txt)}</p></${link ? 'a' : 'div'}>`;
   }
   function watchCard(spot, d) {
-    const L = t(), today = local().slice(0, 10);
+    const L = t(), today = local(d.tz).slice(0, 10);
     const far = (d.long || []).filter(x => daysAhead(x.d) >= 7);
     if (!far.length) return `<p class="note">${esc(L.noWatch)}</p>`;
     // Range bar on a fixed 0–10 ft scale (lo to hi), in the swell-only rating colour: a guess that firms up in the 7-day report.
@@ -956,7 +1005,7 @@ if (typeof window !== 'undefined') {
     return w;
   }
   function tideBlock(spot, d) {
-    const L = t(), ds = [...new Set(d.hours.map(x => x.d))], today = local().slice(0, 10), ti = Math.max(0, ds.indexOf(today));
+    const L = t(), ds = [...new Set(d.hours.map(x => x.d))], today = local(d.tz).slice(0, 10), ti = Math.max(0, ds.indexOf(today));
     const tabs = [[-1, L.yesterday], [0, L.today], [1, L.tomorrow]].filter(([o]) => ds[ti + o]);
     const off = tabs.some(([o]) => o === st.tday) ? st.tday : 0, day = ds[ti + off];
     const w = bestWindows(spot, d, day), lt = light(spot, d, day), allT = spot.tide[0] <= 0.05 && spot.tide[1] >= 0.95;
@@ -964,6 +1013,7 @@ if (typeof window !== 'undefined') {
       ${tideSVG(d, day, spot)}
       <div class="tkey">${allT ? '' : `<span><i style="background:var(--r4);opacity:.45"></i>${esc(L.keyBest)}</span>`}<span><i class="kd"></i>${esc(L.keyTw)}</span><span><i class="kn"></i>${esc(L.keyDark)}</span></div>
       ${w == null ? '' : `<p class="besttide"><b>${esc(L.bestToday)} (${esc(tideWords(spot))}):</b> ${w.length ? w.map(([a, b]) => `${fmtH(a)}–${fmtH(b)}`).join(', ') + (allT ? '' : ` · <span class="note">${esc(L.bestNote)}</span>`) : esc(L.noneToday)}</p>`}
+      ${d.noaa && spot.noaa ? `<p class="note">${esc(L.tideSrc)} ${esc(spot.noaa[1])}</p>` : ''}
       ${lt ? `<div class="sun4"><span><b>${esc(L.firstLight)}</b>${fmtH(lt.fl)}</span><span><b>${esc(L.sunrise)}</b>${fmtH(lt.sr)}</span><span><b>${esc(L.sunset)}</b>${fmtH(lt.ss)}</span><span><b>${esc(L.lastLight)}</b>${fmtH(lt.ll)}</span></div>` : ''}`;
   }
   function tideSVG(d, day, spot) {
@@ -972,7 +1022,7 @@ if (typeof window !== 'undefined') {
     const vals = idx.map(([h]) => h.sea), mn = Math.min(...vals), mx = Math.max(...vals), W = 360, H = 130, pad = 18;
     const x = k => pad + k / 23 * (W - 2 * pad), y = v => H - 38 - (v - mn) / ((mx - mn) || 1) * (H - 66), clampX = v => Math.min(W - pad, Math.max(pad, v));
     const pts = idx.map(([h], k) => `${x(h.hr).toFixed(1)},${y(h.sea).toFixed(1)}`).join(' ');
-    const now = local(); const ni = idx.find(([h]) => h.t === now);
+    const now = local(d.tz); const ni = idx.find(([h]) => h.t === now);
     const ex = d.ex.filter(e => d.hours[Math.floor(e.i)]?.d === day);
     const lt = spot && light(spot, d, day), band = (a, b, c) => b > a ? `<rect class="${c}" x="${x(a).toFixed(1)}" y="0" width="${(x(b) - x(a)).toFixed(1)}" height="${H - 10}"/>` : ''; // c: tn = night, tw = twilight (shades in index.html: dark at night in light and dark mode)
     return `<svg viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="${esc(t().tideToday)}">
@@ -1001,6 +1051,7 @@ if (typeof window !== 'undefined') {
     esterilloseste: ['croc'], bejuco: ['rip'], damas: ['croc', 'rip', 'expert', 'access'], quepos: ['dirty'], playitas: ['rock'],
     manuel: ['rip', 'crowd'], dominical: ['rip', 'expert'], pavones: ['rock', 'crowd'], witch: ['access'],
     grande: ['shark', 'croc', 'rip', 'crowd'], tamarindo: ['croc', 'rock'], avellanas: ['rock'], negra: ['rock', 'expert', 'crowd'], malpais: ['rock'],
+    tourmaline: ['rock', 'crowd'], rockaway: ['rip', 'rock', 'crowd'],
   };
   const HZI = {
     rip: '<path d="M3 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M12 14V4M8 8l4-4 4 4"/>',
@@ -1143,11 +1194,25 @@ if (typeof window !== 'undefined') {
   // basin_land.json the Pacific rim. Longitudes run continuously west of -180 so the Pacific isn't cut at the date line.
   const MAP_BASE = TH.mapBase || '/surf-map/'; // full address of the swell-map data (theme.json map_base); same-site path as a fallback
   const MPAL = [[0, [16, 32, 84]], [1, [28, 72, 170]], [2, [22, 128, 214]], [3, [20, 178, 214]], [4, [34, 196, 150]], [5, [120, 210, 70]], [6, [226, 218, 52]], [7, [250, 168, 40]], [8, [240, 104, 44]], [10, [214, 40, 70]], [12, [160, 40, 150]], [15, [240, 214, 255]]]; // swell height in ft → colour: most of the colour change sits in 0–10 ft, the sizes we actually get; 10–15+ ft runs crimson → purple → pale lilac
-  const MCS = Math.cos(9.5 * Math.PI / 180), MKMAX = 8000, BASIN_BOX = [-208, -60, -70, 57];
+  const MC0 = Math.cos(9.5 * Math.PI / 180), MKMAX = 8000, BASIN_BOX = [-208, -60, -66, 57];
+  // Places on the map: Costa Rica (the main layer) and the regions with their own detailed layer (NAME.json, NAME_land.json, loaded when
+  // someone goes there). view = centre and how many degrees of latitude fit the width; cs = how much a degree of longitude shrinks at that latitude.
+  const MREG = [{ id: 'cr', n: 'Costa Rica', view: [-85.3, 9.3], w: 8, pin: [-84.62, 9.6] }, { id: 'cal', tz: 'America/Los_Angeles', n: 'California', view: [-117.9, 32.9], w: 3.2, pin: [-117.26, 32.8] },
+    { id: 'ny', tz: 'America/New_York', n: { en: 'New York', es: 'Nueva York' }, view: [-73.3, 40.4], w: 3, pin: [-73.81, 40.58] }];
+  const mCos = () => st.map.view?.cs || MC0;
+  const mGo = id => { const g = MREG.find(x => x.id === id), cv = $('#mapc'), W = cv ? cv.clientWidth : 360; st.map.reg = id; st.map.sel = null;
+    st.map.view = { lon: g.view[0], lat: g.view[1], k: W / g.w, cs: id === 'cr' ? MC0 : Math.cos(g.view[1] * Math.PI / 180) }; };
+  async function regLoad(id) {
+    const x = mp.regs[id] || (mp.regs[id] = { tried: 0 }); if (x.busy || (x.L && Date.now() - x.at < 30 * 60e3) || Date.now() - x.tried < 60e3) return; x.busy = true; x.tried = Date.now();
+    try { const [land, m] = await Promise.all([x.P ? 0 : getJSON(MAP_BASE + id + '_land.json'), getJSON(MAP_BASE + id + '.json')]);
+      if (land) { x.P = ringsPath(land.land); x.bb = land.bbox; } x.L = mkLayer(m); x.at = Date.now(); mapDraw(); } catch (e) {}
+    x.busy = false;
+  }
+  const mLayer = k => k === 'B' ? mp.B : k === 'R' ? mp.R : mp.regs[k]?.L;
   // Atlantic side (Gulf of Mexico, Caribbean), painted over so Pacific colour never smears across the isthmus; it runs over land, which is drawn on top.
   const ATL = new Path2D(); [[-100, 62], [-100, 19.5], [-96.5, 18.5], [-94.5, 17], [-91.5, 16], [-89, 14.7], [-87.3, 13.9], [-86.2, 12.5], [-85.4, 11.3], [-84.3, 10.3], [-83.4, 9.6],
     [-82.3, 8.95], [-80.8, 8.75], [-79.7, 9.25], [-78.5, 9.3], [-77.2, 8.3], [-76, 7.6], [-74, 6], [-60, 6], [-60, 62]].forEach(([x, y], i) => i ? ATL.lineTo(x, -y) : ATL.moveTo(x, -y)); ATL.closePath();
-  const mp = { R: null, B: null, at: 0, busy: false, err: false, bBusy: false, bTried: 0 };
+  const mp = { regs: {}, R: null, B: null, at: 0, busy: false, err: false, bBusy: false, bTried: 0 };
   st.map = { frame: null, view: null, play: false, sel: null, layer: store.get('mlayer', 'h') }; // layer: h = swell size, p = swell period
   const mScale = v => st.map.layer === 'p' ? (v.per == null ? null : (v.per - 6) / 14 * 15) : v.h * FT; // both on the palette's 0–15 range (period 6–20 s)
   const mpal = ft => { if (ft <= MPAL[0][0]) return MPAL[0][1]; for (let i = 1; i < MPAL.length; i++) if (ft <= MPAL[i][0]) { const [a, A] = MPAL[i - 1], [b, B] = MPAL[i], u = (ft - a) / (b - a); return A.map((v, k) => Math.round(v + (B[k] - v) * u)); } return MPAL[MPAL.length - 1][1]; };
@@ -1203,19 +1268,19 @@ if (typeof window !== 'undefined') {
     cx.putImageData(im, 0, 0); L.hk = key; return cv;
   }
   // View: centre lon/lat and k = screen px per degree of latitude (longitude shrunk by cos 9.5°, a flat map centred on Costa Rica).
-  const kFit = (W, box) => W / ((box[2] - box[0]) * MCS);
+  const kFit = (W, box) => W / ((box[2] - box[0]) * mCos());
   function mClamp(W, H) {
     const v = st.map.view, b = BASIN_BOX; H = H || W;
     v.k = Math.min(MKMAX, Math.max(kFit(W, b), v.k));
-    const hw = W / 2 / (v.k * MCS), hh = H / 2 / v.k, fit = (c, lo, hi, h) => hi - lo <= 2 * h ? (lo + hi) / 2 : Math.min(hi - h, Math.max(lo + h, c));
+    const hw = W / 2 / (v.k * mCos()), hh = H / 2 / v.k, fit = (c, lo, hi, h) => hi - lo <= 2 * h ? (lo + hi) / 2 : Math.min(hi - h, Math.max(lo + h, c));
     v.lon = fit(v.lon, b[0], b[2], hw); v.lat = fit(v.lat, b[1], b[3], hh);
   }
   function mXf(cv) {
-    const v = st.map.view, dpr = devicePixelRatio || 1, sx = v.k * MCS * dpr, sy = v.k * dpr;
+    const v = st.map.view, dpr = devicePixelRatio || 1, sx = v.k * mCos() * dpr, sy = v.k * dpr;
     return { dpr, sx, sy, ex: cv.width / 2 - v.lon * sx, ey: cv.height / 2 + v.lat * sy };
   }
   const mRates = () => [0, 1, 2, 3, 4].map(i => getComputedStyle(document.documentElement).getPropertyValue('--r' + i).trim() || '#999');
-  function mSpotAt(s, f) { const d = st.data && st.data[s.id]; return d ? d.hours.find(h => h.t === mp.times[f]) || null : null; }
+  function mSpotAt(s, f) { const d = st.data && st.data[s.id], k = s.tz ? local(s.tz, new Date(mMs(mp.times[f]) + 6 * 36e5)) : mp.times[f]; return d ? d.hours.find(h => h.t === k) || null : null; } // map times are Costa Rica's (UTC-6)
   // Draw only the part of a layer's heat image that's on screen (a full-size draw at beach zoom would be enormous).
   function drawHeat(cx, cv, X, L, k) {
     const img = heatCanvas(L, k), g = L.g, s = g.step, x0 = g.lon0 - s / 2, yTop = g.lat0 + (g.rows - 1) * s + s / 2;
@@ -1225,11 +1290,11 @@ if (typeof window !== 'undefined') {
     const dx = (x0 + c0 * s) * X.sx + X.ex, dy = -(yTop - r0 * s) * X.sy + X.ey;
     cx.drawImage(img, c0, r0, c1 - c0, r1 - r0, dx, dy, (c1 - c0) * s * X.sx, (r1 - r0) * s * X.sy);
   }
-  function arrows(cx, cv, X, L, k, skipBox) {
+  function arrows(cx, cv, X, L, k, skip = []) {
     const g = L.g, s = g.step, stride = Math.max(1, Math.ceil(34 / (s * st.map.view.k))), dpr = X.dpr;
     L.m.pts.forEach(([r, c], p) => {
       if (r % stride || c % stride) return; const lon = g.lon0 + c * s, lat = g.lat0 + r * s;
-      if (skipBox && lon >= skipBox[0] && lon <= skipBox[2] && lat >= skipBox[1] && lat <= skipBox[3]) return;
+      if (skip.some(b => lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3])) return;
       const x = lon * X.sx + X.ex, y = -lat * X.sy + X.ey; if (x < -10 || y < -10 || x > cv.width + 10 || y > cv.height + 10) return;
       const v = mVal(L, k, p); if (!v || v.dir == null) return;
       const a = (v.dir + 180) * Math.PI / 180, len = (5.5 + Math.min(4, (v.per || 10) / 4)) * dpr, dx = Math.sin(a) * len, dy = -Math.cos(a) * len;
@@ -1244,10 +1309,10 @@ if (typeof window !== 'undefined') {
     const cv = $('#mapc'); if (!cv || !mp.R) return;
     const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    if (!st.map.view) st.map.view = { lon: -85.3, lat: 9.3, k: W / 8 };
+    if (!st.map.view) mGo(st.map.reg || 'cr');
     mClamp(W, H);
     const v = st.map.view, cx = cv.getContext('2d'), X = mXf(cv), R = mp.R, f = st.map.frame, time = mp.times[f], rb = R.box, s = R.g.step;
-    if (v.k < kFit(W, rb) * 1.15) basinLoad(); // zoomed out past Central America: bring in the whole Pacific
+    if (v.k < kFit(W, rb) * 1.15 || v.lon < rb[0] || v.lon > rb[2] || v.lat < rb[1] || v.lat > rb[3]) basinLoad(); // zoomed out or moved past Central America: bring in the whole Pacific
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#161c28'; cx.fillRect(0, 0, cv.width, cv.height); // same as BG below
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
     const B = mp.B, bk = B ? lFrame(B, time) : -1;
@@ -1266,18 +1331,29 @@ if (typeof window !== 'undefined') {
     cx.fillStyle = '#2b303b'; cx.fill(mp.landP, 'evenodd');
     cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(205,214,230,.75)'; cx.lineWidth = lw(1.1); cx.stroke(mp.landP);
     cx.strokeStyle = 'rgba(205,214,230,.35)'; cx.lineWidth = lw(0.9); cx.setLineDash([lw(4), lw(3)]); cx.stroke(mp.bordP); cx.setLineDash([]); cx.restore();
+    // California and New York: their own finer layer, once it's loaded
+    const near = [];
+    for (const g of MREG) { if (g.id === 'cr' || v.k < 18 || Math.abs(v.lon - g.pin[0]) > W / 2 / (v.k * mCos()) + 3 || Math.abs(v.lat - g.pin[1]) > H / 2 / v.k + 2) continue;
+      regLoad(g.id); const q = mp.regs[g.id], k = q?.L ? lFrame(q.L, time) : -1; if (k < 0) continue;
+      const b = q.L.box, h = q.L.g.step / 2, bx = [b[0] - h, b[1] - h, b[2] + h, b[3] + h], rect = () => { cx.beginPath(); cx.rect(bx[0], -bx[3], bx[2] - bx[0], bx[3] - bx[1]); };
+      const bb = q.bb, bg = g.id === 'ny' ? bb : bx; // nothing but land around New York's grid; around California's the Pacific layer shows
+      cx.setTransform(X.sx, 0, 0, X.sy, X.ex, X.ey); cx.fillStyle = BG; cx.fillRect(bg[0], -bg[3], bg[2] - bg[0], bg[3] - bg[1]); cx.save(); rect(); cx.clip();
+      cx.setTransform(1, 0, 0, 1, 0, 0); drawHeat(cx, cv, X, q.L, k); cx.setTransform(X.sx, 0, 0, X.sy, X.ex, X.ey); cx.restore(); cx.setTransform(X.sx, 0, 0, X.sy, X.ex, X.ey);
+      cx.save(); cx.beginPath(); cx.rect(bb[0] + .02, -bb[3] + .02, bb[2] - bb[0] - .04, bb[3] - bb[1] - .04); cx.clip();
+      cx.fillStyle = '#2b303b'; cx.fill(q.P, 'evenodd'); cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(205,214,230,.75)'; cx.lineWidth = lw(1.1); cx.stroke(q.P); cx.restore();
+      near.push([q.L, k, bx]); }
     cx.setTransform(1, 0, 0, 1, 0, 0);
     // swell arrows (where it's heading), about 34 px apart
     cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.fillStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 1.2 * dpr;
-    if (B && bk >= 0) arrows(cx, cv, X, B, bk, rb);
-    arrows(cx, cv, X, R, f);
+    if (B && bk >= 0) arrows(cx, cv, X, B, bk, [rb, ...near.map(q => q[2])]);
+    arrows(cx, cv, X, R, f); near.forEach(([L, k]) => arrows(cx, cv, X, L, k));
     const P = (lon, lat) => [lon * X.sx + X.ex, -lat * X.sy + X.ey], inV = ([x, y], m) => x > -m && y > -m && x < cv.width + m && y < cv.height + m;
     const sel = st.map.sel;
     if (sel && sel.type === 'pt') { const q = P(sel.lon, sel.lat); cx.strokeStyle = '#fff'; cx.lineWidth = 2 * dpr; cx.beginPath(); cx.arc(q[0], q[1], 9 * dpr, 0, 7); cx.stroke(); }
     const RC = mRates();
-    if (v.k < 18) { // whole-ocean view: one marker for the Costa Rica breaks
-      const q = P(-84.62, 9.6); cx.beginPath(); cx.arc(q[0], q[1], 5 * dpr, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2 * dpr; cx.strokeStyle = 'rgba(8,20,48,.85)'; cx.stroke();
-      cx.font = `600 ${12 * dpr}px system-ui, sans-serif`; cx.textBaseline = 'middle'; cx.lineWidth = 3 * dpr; cx.strokeText('Costa Rica', q[0] + 9 * dpr, q[1]); cx.fillStyle = '#fff'; cx.fillText('Costa Rica', q[0] + 9 * dpr, q[1]);
+    if (v.k < 18) { // whole-ocean view: one marker per place
+      for (const g of MREG) { const q = P(...g.pin), N = nm(g.n); cx.font = `600 ${12 * dpr}px system-ui, sans-serif`; const wN = cx.measureText(N).width, tx = q[0] + 9 * dpr + wN > cv.width - 4 * dpr ? q[0] - 9 * dpr - wN : q[0] + 9 * dpr; cx.beginPath(); cx.arc(q[0], q[1], 5 * dpr, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.lineWidth = 2 * dpr; cx.strokeStyle = 'rgba(8,20,48,.85)'; cx.stroke();
+      cx.font = `600 ${12 * dpr}px system-ui, sans-serif`; cx.textBaseline = 'middle'; cx.lineWidth = 3 * dpr; cx.strokeText(N, tx, q[1]); cx.fillStyle = '#fff'; cx.fillText(N, tx, q[1]); }
       return;
     }
     // break pins, coloured by their rating at this time; names once zoomed in (no overlaps)
@@ -1288,7 +1364,7 @@ if (typeof window !== 'undefined') {
       const h = mSpotAt(sp, f), on = sel && sel.type === 'spot' && sel.id === sp.id, fav = st.favs.includes(sp.id), rad = (on ? 8.5 : fav ? 7 : 5.5) * dpr;
       cx.beginPath(); cx.arc(q[0], q[1], rad, 0, 7); cx.fillStyle = h ? RC[h.r] : 'rgba(255,255,255,.25)'; cx.fill();
       cx.lineWidth = (on ? 3 : 2) * dpr; cx.strokeStyle = '#fff'; cx.stroke();
-      if (on || v.k > 150 || (fav && v.k > 55)) lab.push({ sp, q, rad, pri: on ? 0 : fav ? 1 : 2 });
+      if (on || v.k > 150 || ((fav || sp.tz) && v.k > 55)) lab.push({ sp, q, rad, pri: on ? 0 : fav ? 1 : 2 });
     }
     const placed = [];
     for (const { sp, q, rad } of lab.sort((a, b) => a.pri - b.pri)) {
@@ -1303,9 +1379,9 @@ if (typeof window !== 'undefined') {
     if (best) st.map.sel = { type: 'spot', id: best.id };
     else {
       const lon = (px - X.ex) / X.sx, lat = -(py - X.ey) / X.sy; st.map.sel = null;
-      for (const L of [mp.R, mp.B]) { if (!L) continue; const g = L.g, r = Math.round((lat - g.lat0) / g.step), c = Math.round((lon - g.lon0) / g.step);
+      for (const key of ['cal', 'ny', 'R', 'B']) { const L = mLayer(key); if (!L) continue; const g = L.g, r = Math.round((lat - g.lat0) / g.step), c = Math.round((lon - g.lon0) / g.step);
         const p = r >= 0 && c >= 0 && r < g.rows && c < g.cols ? L.sea[r * g.cols + c] : -1;
-        if (p >= 0) { st.map.sel = { type: 'pt', L: L === mp.R ? 'R' : 'B', p, lon: g.lon0 + c * g.step, lat: g.lat0 + r * g.step }; break; } }
+        if (p >= 0) { st.map.sel = { type: 'pt', L: key, p, lon: g.lon0 + c * g.step, lat: g.lat0 + r * g.step }; break; } }
     }
     const i = $('#mapinfo'); if (i) i.innerHTML = mapInfo(); mapDraw();
   }
@@ -1316,7 +1392,7 @@ if (typeof window !== 'undefined') {
       return `<div class="mi"><div><b>${esc(sp.n)}</b><div class="note">${h ? `${ht(h.s.lo, h.s.hi)} ${hu()} · ${esc(L.ws[h.ws] || '')}` : esc(M.nr)}</div></div>${h ? chip(h.r) : ''}</div><a class="btn" href="#spot-${sp.id}">${esc(M.open)} ›</a>`;
     }
     if (sel && sel.type === 'pt') {
-      const Ly = sel.L === 'B' ? mp.B : mp.R, k = Ly ? lFrame(Ly, mp.times[f]) : -1, v = k >= 0 ? mVal(Ly, k, sel.p) : null, lon = sel.lon < -180 ? sel.lon + 360 : sel.lon;
+      const Ly = mLayer(sel.L), k = Ly ? lFrame(Ly, mp.times[f]) : -1, v = k >= 0 ? mVal(Ly, k, sel.p) : null, lon = sel.lon < -180 ? sel.lon + 360 : sel.lon;
       const ew = lon >= 0 ? 'E' : st.lang === 'es' ? 'O' : 'W';
       return v ? `<div class="mi"><div><b>${esc(M.swell)}</b><div class="note">${Math.abs(sel.lat).toFixed(1)}°${sel.lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${ew}</div></div>
         <div class="num mv">${mHt(v.h)} ${hu()}${v.per ? ` · ${v.per} s` : ''}${v.dir != null ? ` · ${arrow(v.dir)} ${compass(v.dir)}` : ''}</div></div>` : `<p class="note">${esc(M.tap)}</p>`;
@@ -1324,7 +1400,7 @@ if (typeof window !== 'undefined') {
     return `<p class="note">${esc(M.tap)}</p>`;
   }
   function mWhen(f) {
-    const L = t(), x = mp.times[f], d = x.slice(0, 10), now = local(); let cur = 0; mp.times.forEach((y, k) => { if (y <= now) cur = k; });
+    const L = t(), tz = MREG.find(g => g.id === st.map.reg)?.tz, x = tz ? local(tz, new Date(mMs(mp.times[f]) + 6 * 36e5)) : mp.times[f], d = x.slice(0, 10), now = local(); let cur = 0; // California and New York show their own time mp.times.forEach((y, k) => { if (y <= now) cur = k; });
     return `${esc(dayName(d, true))} ${+d.slice(8)} · ${esc(t12(+x.slice(11, 13) * 60, true))}${f === cur ? ` <span class="mnow">${esc(L.map.now)}</span>` : ''}`;
   }
   function vMap() {
@@ -1336,6 +1412,7 @@ if (typeof window !== 'undefined') {
     const tpos = v => Math.min(100, (per ? (v - 6) / 14 * 15 : st.units === 'm' ? v * FT : v) / 15 * 100).toFixed(1);
     const grad = MPAL.map(([v, c]) => `rgb(${c.join(',')}) ${(v / 15 * 100).toFixed(0)}%`).join(',');
     return `<h2 class="sec">${esc(M.title)}</h2>
+      <div class="seg mreg" role="group" aria-label="${esc(L.all)}">${MREG.map(g => `<button data-mreg="${g.id}" aria-pressed="${(st.map.reg || 'cr') === g.id}">${esc(nm(g.n))}</button>`).join('')}</div>
       <div class="mapwrap"><canvas id="mapc" role="img" aria-label="${esc(M.title)}"></canvas>
         <div class="mlay" role="group" aria-label="${esc(M.show)}"><button id="mlay-h" aria-pressed="${!per}">${esc(M.size)}</button><button id="mlay-p" aria-pressed="${per}">${esc(M.period)}</button></div>
         <div class="mzoom"><button id="mzin" aria-label="${esc(M.zin)}">+</button><button id="mzout" aria-label="${esc(M.zout)}">−</button></div>
@@ -1361,8 +1438,8 @@ if (typeof window !== 'undefined') {
   function mapZoom(fac, x, y) {
     const cv = $('#mapc'); if (!cv || !st.map.view) return; const v = st.map.view, W = cv.clientWidth, H = cv.clientHeight;
     if (x == null) { x = W / 2; y = H / 2; }
-    const wx = v.lon + (x - W / 2) / (v.k * MCS), wy = v.lat - (y - H / 2) / v.k;
-    v.k *= fac; mClamp(W, H); v.lon = wx - (x - W / 2) / (v.k * MCS); v.lat = wy + (y - H / 2) / v.k; mClamp(W, H); mapDraw();
+    const wx = v.lon + (x - W / 2) / (v.k * mCos()), wy = v.lat - (y - H / 2) / v.k;
+    v.k *= fac; mClamp(W, H); v.lon = wx - (x - W / 2) / (v.k * mCos()); v.lat = wy + (y - H / 2) / v.k; mClamp(W, H); mapDraw();
   }
   function mapBind() {
     const cv = $('#mapc'); if (!cv) return;
@@ -1372,7 +1449,7 @@ if (typeof window !== 'undefined') {
       if (!P.has(e.pointerId) || !st.map.view) return;
       const v = st.map.view;
       if (P.size === 1) { const [x0, y0] = P.get(e.pointerId), dx = e.offsetX - x0, dy = e.offsetY - y0; moved += Math.abs(dx) + Math.abs(dy);
-        v.lon -= dx / (v.k * MCS); v.lat += dy / v.k; mClamp(cv.clientWidth, cv.clientHeight); mapDraw(); }
+        v.lon -= dx / (v.k * mCos()); v.lat += dy / v.k; mClamp(cv.clientWidth, cv.clientHeight); mapDraw(); }
       else if (P.size === 2) { const [a, b] = [...P.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]);
         P.set(e.pointerId, [e.offsetX, e.offsetY]); const [c, d] = [...P.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]);
         moved += 99; if (d0 > 0) mapZoom(d1 / d0, (c[0] + d[0]) / 2, (c[1] + d[1]) / 2); return; }
@@ -1417,6 +1494,7 @@ if (typeof window !== 'undefined') {
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u).then(done, () => { const i = $('#shurl'); i.focus(); i.select(); });
       else { const i = $('#shurl'); i.focus(); i.select(); try { document.execCommand('copy'); done(); } catch (_) {} } return; }
     if (b.id === 'shsend') { navigator.share({ title: document.title, url: TH.share }).catch(() => {}); return; }
+    if (b.dataset.mreg) { mGo(b.dataset.mreg); render(); return; }
     if (b.id === 'mplay') { mapPlay(!st.map.play); return; }
     if (b.id === 'mlay-h' || b.id === 'mlay-p') { st.map.layer = b.id.slice(-1); store.set('mlayer', st.map.layer); render(); return; }
     if (b.id === 'mzin' || b.id === 'mzout') { mapZoom(b.id === 'mzin' ? 1.6 : 1 / 1.6); return; }
@@ -1492,11 +1570,11 @@ if (typeof window !== 'undefined') {
   // (skipped while someone is typing in a form, so nothing they're writing is lost).
   let hourShown = local();
   const tick = () => {
-    const c = clock(); document.querySelectorAll('[data-clock]').forEach(e => { if (e.textContent !== c) e.textContent = c; });
+    document.querySelectorAll('[data-clock]').forEach(e => { const c = clock(e.dataset.clock); if (e.textContent !== c) e.textContent = c; });
     const hr = local(); if (hr !== hourShown) { hourShown = hr; const a = document.activeElement; if (!(a && a.matches('input,textarea,select'))) render(); }
   };
   setInterval(tick, 15e3);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !TH.admin) loadPromo(); });
 }
-// sotw-admin-1fe53b1b40
+// sotw-admin-23a44bf9b9
